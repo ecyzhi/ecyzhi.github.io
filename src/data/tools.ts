@@ -1,4 +1,4 @@
-export type ToolIcon = 'circle' | 'vector' | 'collage' | 'json' | 'jwt' | 'encode' | 'clock' | 'loan' | 'pixel' | 'ascii';
+export type ToolIcon = 'circle' | 'vector' | 'collage' | 'json' | 'jwt' | 'encode' | 'clock' | 'loan' | 'pixel' | 'ascii' | 'stitch';
 
 export interface Tool {
   slug: string;
@@ -23,6 +23,7 @@ export const tools: Tool[] = [
   { slug: 'collage', name: 'Collage maker', blurb: 'Arrange photos in templates, or draw your own.', category: 'Media', icon: 'collage', live: true, featured: true },
   { slug: 'pixelate', name: 'Pixelate', blurb: 'Pixelate a whole image, or brush over faces and details.', category: 'Media', icon: 'pixel', live: true },
   { slug: 'ascii', name: 'ASCII art', blurb: 'Turn images and videos into ASCII. Save as text, PNG or video.', category: 'Media', icon: 'ascii', live: true },
+  { slug: 'stitch', name: 'Stitch & crop', blurb: 'Join screenshots into one long image. Trims the overlap.', category: 'Media', icon: 'stitch', live: true },
   { slug: 'json', name: 'JSON tools', blurb: 'Format, validate, minify and explore as a tree.', category: 'Developer', icon: 'json', live: true, featured: true },
   { slug: 'jwt', name: 'JWT decoder', blurb: 'See a token’s header, payload and expiry.', category: 'Developer', icon: 'jwt', live: true },
   { slug: 'encode', name: 'Encode & decode', blurb: 'Base64, URL and HTML entities, both ways.', category: 'Developer', icon: 'encode', live: true },

@@ -10,6 +10,8 @@ interface Props {
   kinds?: string[];
   title?: string;
   button?: string;
+  /** Take several files at once. They go to onFiles, in the order given. */
+  onFiles?: (files: File[]) => void;
 }
 
 /** File picker that also takes drag-and-drop and pasted images. */
@@ -21,19 +23,29 @@ export default function DropZone({
   kinds = ['image/'],
   title = 'Drop an image here',
   button = 'Choose image',
+  onFiles,
 }: Props) {
   const wanted = (f: File) => kinds.some((k) => f.type.startsWith(k));
+  const take = (list: File[], fallback?: File) => {
+    if (onFiles) {
+      const files = list.filter(wanted);
+      if (files.length) onFiles(files);
+      else if (fallback) onFiles([fallback]);
+      return;
+    }
+    const file = list.find(wanted) ?? fallback;
+    if (file) onFile(file);
+  };
   const inputRef = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
 
   useEffect(() => {
     const onPaste = (e: ClipboardEvent) => {
-      const file = Array.from(e.clipboardData?.files ?? []).find(wanted);
-      if (file) onFile(file);
+      take(Array.from(e.clipboardData?.files ?? []));
     };
     window.addEventListener('paste', onPaste);
     return () => window.removeEventListener('paste', onPaste);
-  }, [onFile, kinds.join()]);
+  }, [onFile, onFiles, kinds.join()]);
 
   return (
     <div
@@ -46,8 +58,8 @@ export default function DropZone({
       onDrop={(e) => {
         e.preventDefault();
         setOver(false);
-        const file = Array.from(e.dataTransfer.files).find(wanted) ?? e.dataTransfer.files[0];
-        if (file) onFile(file);
+        const files = Array.from(e.dataTransfer.files);
+        take(files, files[0]);
       }}
     >
       <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -71,9 +83,10 @@ export default function DropZone({
         type="file"
         accept={accept}
         hidden
+        multiple={!!onFiles}
         onChange={(e) => {
-          const file = e.target.files?.[0];
-          if (file) onFile(file);
+          const files = Array.from(e.target.files ?? []);
+          take(files, files[0]);
           e.target.value = '';
         }}
       />
