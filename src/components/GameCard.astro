@@ -1,0 +1,76 @@
+---
+import type { Game } from '../data/games';
+import GameArt from './GameArt.astro';
+interface Props {
+  game: Game;
+}
+const { game } = Astro.props;
+---
+<a class="game" href={`/games/${game.slug}/`}>
+  <div class="art"><GameArt slug={game.slug} /></div>
+  <div class="body">
+    <div class="tags mono">{game.tags.map((t) => <span>{t}</span>)}</div>
+    <div class="name">{game.name}</div>
+    <div class="blurb">{game.blurb}</div>
+    <span class="play mono">play →</span>
+  </div>
+</a>
+<style>
+  .game {
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--accent);
+    background: var(--surface);
+    color: var(--text);
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .game:hover {
+    color: var(--text);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px var(--shadow);
+  }
+  .art {
+    aspect-ratio: 16 / 9;
+    background: #11141b;
+    border-bottom: 1px solid var(--line);
+  }
+  .art :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+  .body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 18px 20px 20px;
+  }
+  .tags {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .tags span {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .name {
+    font-weight: 600;
+    font-size: 19px;
+  }
+  .blurb {
+    color: var(--muted);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .play {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--accent);
+  }
+</style>

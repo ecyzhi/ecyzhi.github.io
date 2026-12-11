@@ -4,6 +4,7 @@ import { site } from '../data/site';
 const path = Astro.url.pathname.replace(/\/$/, '') || '/';
 const links = [
   { href: '/', label: 'tools', match: '/' },
+  { href: '/games/', label: 'games', match: '/games' },
   { href: '/about/', label: 'about', match: '/about' },
 ];
 // "tools" is current on the home page and on every tool page.
