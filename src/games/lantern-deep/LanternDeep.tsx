@@ -30,6 +30,8 @@ import {
   takeRewardCard,
   type Card,
   type Fx,
+  type Part,
+  type Score,
   type Run,
   type Stats,
 } from './engine';
@@ -580,7 +582,7 @@ function BattleView(props: {
           <div className="ld-hand-name">{score ? score.name : 'Select cards'}</div>
           <div className="ld-muted ld-split">
             {score
-              ? [score.dmg && `${score.dmg} damage`, score.block && `${score.block} block`, score.heal && `+${score.heal} HP`, score.gold && `+${score.gold} gold`, score.bleed && `${score.bleed} bleed`, ...score.notes]
+              ? [score.dmg && `${score.dmg} damage`, score.block && `${score.block} block`, score.heal && `+${score.heal} HP`, score.gold && `+${score.gold} gold`, score.bleed && `${score.bleed} bleed`]
                   .filter(Boolean)
                   .join(' · ')
               : `Tap up to 5 cards. You hold ${handSize(run)}.`}
@@ -590,6 +592,7 @@ function BattleView(props: {
           <span className="ld-chip">{score?.base ?? 0}</span>×<span className="ld-chip ld-mult">{score ? fmtMult(score) : 0}</span>
           <span className="ld-total">{score?.total ?? 0}</span>
         </div>
+        {score && <Breakdown s={score} />}
       </section>
 
       <div className="ld-hand" style={{ ['--n' as string]: Math.max(hand.length, 8) }}>
@@ -620,6 +623,12 @@ function BattleView(props: {
         <details className="ld-panel" open>
           <summary>Hands</summary>
           <table className="ld-table">
+            <thead>
+              <tr>
+                <th>Hand</th>
+                <th>Base × Multiplier</th>
+              </tr>
+            </thead>
             <tbody>
               {HANDS.map(([n, hb, hm]) => (
                 <tr key={n} className={score?.name === n ? 'hit' : ''}>
@@ -631,7 +640,7 @@ function BattleView(props: {
               ))}
             </tbody>
           </table>
-          <p className="ld-note">Score = (hand base + ranks of the scoring cards) × multiplier.</p>
+          <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier.</p>
         </details>
         <div className="ld-panel">
           <h3>Suits</h3>
@@ -656,6 +665,43 @@ function BattleView(props: {
         </div>
       </div>
     </>
+  );
+}
+
+function sumLine(parts: Part[]) {
+  return parts.map((p, i) => `${i ? ' + ' : ''}${p.v}${p.label ? ` ${p.label}` : ''}`).join('');
+}
+
+/** Shows how the base, multiplier and total were built, e.g. "4 Pair + 8 + 8 = 20". */
+function Breakdown({ s }: { s: Score }) {
+  return (
+    <dl className="ld-break">
+      <div>
+        <dt>Base</dt>
+        <dd>
+          {sumLine(s.baseParts)} = <b>{s.base}</b>
+        </dd>
+      </div>
+      <div>
+        <dt>Multiplier</dt>
+        <dd>
+          {sumLine(s.multParts)} = <b>{s.mult}</b>
+        </dd>
+      </div>
+      {s.timesParts.length > 0 && (
+        <div>
+          <dt>Then</dt>
+          <dd>{s.timesParts.map((p) => `×${p.v} ${p.label}`).join(', ')}</dd>
+        </div>
+      )}
+      <div>
+        <dt>Score</dt>
+        <dd>
+          {s.base} × {fmtMult(s)} = <b>{s.total}</b>
+          {s.block > 0 && ` (${s.dmg} damage, ${s.block} block from Shields)`}
+        </dd>
+      </div>
+    </dl>
   );
 }
 

@@ -339,7 +339,15 @@ export interface Score {
   gold: number;
   bleed: number;
   draw: number;
-  notes: string[];
+  baseParts: Part[];
+  multParts: Part[];
+  timesParts: Part[];
+}
+
+/** One piece of a score: a number and where it came from ('' for a card's rank). */
+export interface Part {
+  v: number;
+  label: string;
 }
 
 export function evaluate(cards: Card[]): { name: HandName; scoring: Card[] } | null {
@@ -369,42 +377,53 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   if (!ev) return null;
   const b = run.battle;
   const [, hb, hm] = HANDS.find((h) => h[0] === ev.name)!;
-  let base = hb;
-  let mult = hm;
-  let times = 1;
+  // Each part is kept so the screen can show how the score was built.
+  const baseParts: Part[] = [{ v: hb, label: ev.name }];
+  const multParts: Part[] = [{ v: hm, label: ev.name }];
+  const timesParts: Part[] = [];
   let heal = 0;
   let gold = 0;
   let bleed = 0;
   let draw = 0;
-  const notes: string[] = [];
+  let runes = 0;
+  const add = (list: Part[], v: number, label: string) => {
+    const same = list.find((x) => x.label === label && label !== '');
+    if (same) same.v += v;
+    else list.push({ v, label });
+  };
   for (const c of ev.scoring) {
     const reps = c.mod === 'echo' ? 2 : 1;
     for (let i = 0; i < reps; i++) {
-      base += c.r + c.bonus;
-      if (c.s === 'blade' && has(run, 'ember-charm')) base += 3;
-      if (c.s === 'rune') mult += has(run, 'rune-lens') ? 2 : 1;
+      baseParts.push({ v: c.r, label: '' });
+      if (c.bonus) add(baseParts, c.bonus, 'Sharpened');
+      if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Ember Charm');
+      if (c.s === 'rune') runes++;
       if (c.s === 'herb') heal += has(run, 'herb-pouch') ? 4 : 2;
-      if (c.mod === 'ember') base += 6;
-      if (c.mod === 'glass') times *= 2;
+      if (c.mod === 'ember') add(baseParts, 6, 'Ember');
+      if (c.mod === 'glass') timesParts.push({ v: 2, label: 'Glass' });
       if (c.mod === 'gilded') gold += 3;
       if (c.mod === 'thorn') bleed += 3;
       if (c.mod === 'moon') draw += 1;
     }
   }
+  if (runes) multParts.push({ v: runes * (has(run, 'rune-lens') ? 2 : 1), label: runes > 1 ? `${runes} Runes` : 'Rune' });
   const n = ev.name;
-  if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) (mult += 2), notes.push('Whetstone +2');
-  if (has(run, 'twin-fangs') && n === 'Two pair') (mult += 4), notes.push('Twin Fangs +4');
-  if (has(run, 'triple-crown') && (n === 'Three of a kind' || n === 'Four of a kind')) (mult += 3), notes.push('Triple Crown +3');
-  if (has(run, 'straight-arrow') && (n === 'Straight' || n === 'Straight flush')) (base += 12), notes.push('Straight Arrow +12');
-  if (b && has(run, 'bone-dice') && b.playedThisTurn === 0) (mult += 3), notes.push('Bone Dice +3');
-  if (has(run, 'colour-banner') && (n === 'Flush' || n === 'Straight flush')) (times *= 1.5), notes.push('Colour Banner ×1.5');
-  if (has(run, 'glow-moss') && n === 'High card') (times *= 3), notes.push('Glow Moss ×3');
-  if (b && has(run, 'hunter-mark') && b.playedThisFight === 0) (times *= 2), notes.push('Hunter’s Mark ×2');
-  if (b && b.weak > 0) (times *= 0.75), notes.push('Weak ×0.75');
+  if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Whetstone' });
+  if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Fangs' });
+  if (has(run, 'triple-crown') && (n === 'Three of a kind' || n === 'Four of a kind')) multParts.push({ v: 3, label: 'Triple Crown' });
+  if (has(run, 'straight-arrow') && (n === 'Straight' || n === 'Straight flush')) baseParts.push({ v: 12, label: 'Straight Arrow' });
+  if (b && has(run, 'bone-dice') && b.playedThisTurn === 0) multParts.push({ v: 3, label: 'Bone Dice' });
+  if (has(run, 'colour-banner') && (n === 'Flush' || n === 'Straight flush')) timesParts.push({ v: 1.5, label: 'Colour Banner' });
+  if (has(run, 'glow-moss') && n === 'High card') timesParts.push({ v: 3, label: 'Glow Moss' });
+  if (b && has(run, 'hunter-mark') && b.playedThisFight === 0) timesParts.push({ v: 2, label: 'Hunter’s Mark' });
+  if (b && b.weak > 0) timesParts.push({ v: 0.75, label: 'Weak' });
+  const base = baseParts.reduce((t, x) => t + x.v, 0);
+  const mult = multParts.reduce((t, x) => t + x.v, 0);
+  const times = timesParts.reduce((t, x) => t * x.v, 1);
   const total = Math.floor(base * mult * times);
   const shields = ev.scoring.filter((c) => c.s === 'shield').length;
   const block = Math.round((total * shields) / ev.scoring.length);
-  return { name: n, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, notes };
+  return { name: n, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, baseParts, multParts, timesParts };
 }
 
 export interface Fx {
