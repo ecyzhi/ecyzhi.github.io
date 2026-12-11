@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import GameCard from '../../components/GameCard.astro';
+import { games } from '../../data/games';
+
+const live = games.filter((g) => g.live);
+---
+<Base title="Games" description="Small games you can play in your browser, on phone or desktop. No sign-up, nothing to install.">
+  <section class="wrap page">
+    <h1>Games</h1>
+    <p class="lede">Small games that run in your browser, on phone or desktop. Your progress is saved on this device.</p>
+    <div class="grid">
+      {live.map((g) => <GameCard game={g} />)}
+    </div>
+  </section>
+</Base>
+<style>
+  .page {
+    padding-top: clamp(28px, 5vw, 48px);
+    padding-bottom: 88px;
+  }
+  h1 {
+    font-size: clamp(28px, 4vw, 40px);
+    margin-bottom: 8px;
+  }
+  .lede {
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 28px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 560px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

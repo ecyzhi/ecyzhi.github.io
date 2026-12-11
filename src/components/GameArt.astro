@@ -1,0 +1,45 @@
+---
+// Cover art for game cards. Drawn as SVG so it stays sharp and light.
+interface Props {
+  slug: string;
+}
+const { slug } = Astro.props;
+---
+{slug === 'lantern-deep' && (
+  <svg viewBox="0 0 320 180" aria-hidden="true">
+    <defs>
+      <radialGradient id="ld-glow" cx="0.32" cy="0.62" r="0.5">
+        <stop offset="0" stop-color="#ffe14d" stop-opacity="0.45" />
+        <stop offset="1" stop-color="#ffe14d" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+    <rect width="320" height="180" fill="#11141b" />
+    <path d="M0 40 L40 30 L70 44 L120 26 L170 40 L230 22 L280 38 L320 30 V0 H0Z" fill="#0b0d12" />
+    <path d="M0 150 L60 140 L130 152 L200 138 L260 150 L320 142 V180 H0Z" fill="#0b0d12" />
+    <rect width="320" height="180" fill="url(#ld-glow)" />
+    <g transform="translate(70 56)">
+      <path d="M14 92 L20 38 Q34 12 48 38 L54 92Z" fill="#3b3f4a" />
+      <ellipse cx="34" cy="38" rx="9" ry="11" fill="#15171c" />
+      <circle cx="30" cy="38" r="1.8" fill="#ffe14d" /><circle cx="38" cy="38" r="1.8" fill="#ffe14d" />
+      <path d="M50 58 Q60 60 64 66" stroke="#6b717c" stroke-width="3" fill="none" stroke-linecap="round" />
+      <rect x="58" y="66" width="12" height="16" rx="3" fill="#ffe14d" />
+    </g>
+    <g transform="translate(196 50)">
+      <path d="M6 100 Q0 74 12 56 Q14 22 40 18 Q66 22 68 56 Q80 76 74 100 Q66 92 58 100 Q50 92 42 100 Q34 92 26 100 Q16 92 6 100Z" fill="#4f6b4a" />
+      <path d="M22 44 Q40 34 58 44 Q52 58 40 59 Q28 58 22 44Z" fill="#2c3b29" />
+      <ellipse cx="32" cy="47" rx="4.5" ry="3.2" fill="#c9ff8a" /><ellipse cx="48" cy="47" rx="4.5" ry="3.2" fill="#c9ff8a" />
+    </g>
+    <g transform="translate(118 112) rotate(-10)">
+      <rect width="34" height="48" rx="5" fill="#1c1f25" stroke="#ff7a7a" stroke-width="1.5" />
+      <text x="17" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#ff7a7a" font-family="Georgia, serif">7</text>
+    </g>
+    <g transform="translate(146 108)">
+      <rect width="34" height="48" rx="5" fill="#1c1f25" stroke="#ffe14d" stroke-width="1.5" />
+      <text x="17" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#ffe14d" font-family="Georgia, serif">7</text>
+    </g>
+    <g transform="translate(176 110) rotate(10)">
+      <rect width="34" height="48" rx="5" fill="#1c1f25" stroke="#8db8ff" stroke-width="1.5" />
+      <text x="17" y="30" text-anchor="middle" font-size="20" font-weight="800" fill="#8db8ff" font-family="Georgia, serif">7</text>
+    </g>
+  </svg>
+)}
