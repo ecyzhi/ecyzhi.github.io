@@ -10,7 +10,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(PRECACHE))
+      // cache: 'reload' skips the browser's HTTP cache. GitHub Pages lets
+      // browsers keep pages for 10 minutes, so without it a fresh deploy could
+      // precache an old page that points at scripts the deploy removed.
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -18,9 +21,14 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
-      // Drop older versions, and anything the old Flutter site left behind.
+      // Drop anything the old Flutter site left behind, and older versions of
+      // this site except the one just before this, which pages that are still
+      // open may need for their scripts. It goes at the next update.
       const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+      const ours = keys.filter((key) => key.startsWith('ecyzhi-') && key !== CACHE);
+      // caches.keys() lists caches in the order they were made.
+      const keepPrev = ours.length ? ours[ours.length - 1] : null;
+      await Promise.all(keys.filter((key) => key !== CACHE && key !== keepPrev).map((key) => caches.delete(key)));
       await self.clients.claim();
     })()
   );
@@ -54,7 +62,9 @@ self.addEventListener('fetch', (event) => {
         const cache = await caches.open(CACHE);
         const key = pageKey(url);
         try {
-          return keep(cache, key, await fetch(request));
+          // 'no-cache' checks with the server every time, for the same reason
+          // as above: a stale page would ask for scripts that no longer exist.
+          return keep(cache, key, await fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }));
         } catch {
           return (await cache.match(key, { ignoreVary: true })) || (await cache.match('/404.html', { ignoreVary: true })) || Response.error();
         }
@@ -69,6 +79,10 @@ self.addEventListener('fetch', (event) => {
       const cache = await caches.open(CACHE);
       const cached = await cache.match(request, { ignoreSearch: true, ignoreVary: true });
       if (cached) return cached;
+      // A page from an older version may still be open and ask for that
+      // version's files. Look in every cache before going to the network.
+      const older = await caches.match(request, { ignoreSearch: true, ignoreVary: true });
+      if (older) return older;
       return keep(cache, request, await fetch(request));
     })()
   );

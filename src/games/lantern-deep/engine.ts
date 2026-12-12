@@ -339,6 +339,10 @@ export interface Score {
   gold: number;
   bleed: number;
   draw: number;
+  /** How many scoring cards there were, and how many were Shields and Herbs. */
+  cards: number;
+  shields: number;
+  herbs: number;
   baseParts: Part[];
   multParts: Part[];
   timesParts: Part[];
@@ -423,7 +427,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   const total = Math.floor(base * mult * times);
   const shields = ev.scoring.filter((c) => c.s === 'shield').length;
   const block = Math.round((total * shields) / ev.scoring.length);
-  return { name: n, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, baseParts, multParts, timesParts };
+  return { name: n, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
 }
 
 export interface Fx {

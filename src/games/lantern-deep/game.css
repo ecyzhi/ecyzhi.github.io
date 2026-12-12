@@ -768,7 +768,7 @@ button.ld-card:hover {
 }
 .ld-break div {
   display: grid;
-  grid-template-columns: 88px minmax(0, 1fr);
+  grid-template-columns: 76px minmax(0, 1fr);
   gap: 8px;
 }
 .ld-break dt {
