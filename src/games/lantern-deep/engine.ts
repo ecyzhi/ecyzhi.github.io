@@ -53,6 +53,8 @@ export interface Battle {
   blk: number;
   weak: number;
   dim: number;
+  /** Cards missing from this turn's opening hand because of dim (shown as empty slots). */
+  dimmed?: number;
   turn: number;
   playedThisTurn: number;
   playedThisFight: number;
@@ -313,6 +315,7 @@ function refill(run: Run) {
   const b = run.battle!;
   const target = handSize(run) - b.dim;
   if (b.hand.length < target) drawCards(run, target - b.hand.length);
+  b.dimmed = Math.min(b.dim, Math.max(0, handSize(run) - b.hand.length));
 }
 
 function startTurn(run: Run, first = false) {

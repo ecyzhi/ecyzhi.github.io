@@ -42,6 +42,10 @@ const P: Record<string, string> = {
   deck: 'M7 3h10a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8h6',
   heart: 'M12 20s-8-5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 9c0 6-8 11-8 11z',
   gold: 'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v8',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v6M12 7.5v.01',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  sort: 'M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4',
+  close: 'M6 6l12 12M18 6L6 18',
 };
 
 const FILLED = new Set(['blade', 'shield', 'herb', 'rune']);
