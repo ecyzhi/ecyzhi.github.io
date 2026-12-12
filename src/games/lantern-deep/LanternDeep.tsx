@@ -25,6 +25,11 @@ import {
   scoreHand,
   sharpen,
   shopHeal,
+  shopHpUp,
+  HP_UP,
+  depthOf,
+  isEndless,
+  totalFloor,
   shopRemove,
   takeRelic,
   takeRewardCard,
@@ -142,7 +147,9 @@ export default function LanternDeep() {
     if (next.screen !== prev.screen) {
       setSel([]);
       if (next.screen === 'over' || next.screen === 'won') {
-        const s = { ...stats, bestFloor: Math.max(stats.bestFloor, next.best), wins: stats.wins + (next.screen === 'won' ? 1 : 0) };
+        const s = isEndless(next)
+          ? { ...stats, bestEndless: Math.max(stats.bestEndless ?? 0, next.best) }
+          : { ...stats, bestFloor: Math.max(stats.bestFloor, next.best), wins: stats.wins + (next.screen === 'won' ? 1 : 0) };
         setStats(s);
         saveStats(s);
       }
@@ -155,8 +162,8 @@ export default function LanternDeep() {
     }
   }
 
-  function startNew() {
-    const r = newRun();
+  function startNew(mode: 'story' | 'endless' = run?.mode ?? 'story') {
+    const r = newRun(Date.now(), mode);
     const s = { ...stats, runs: stats.runs + 1 };
     setStats(s);
     saveStats(s);
@@ -176,7 +183,7 @@ export default function LanternDeep() {
   }, [outOfPlays, run?.battle?.turn]);
 
   if (!playing || !run) {
-    return <Title run={run} stats={stats} onNew={startNew} onContinue={() => setPlaying(true)} />;
+    return <Title run={run} stats={stats} onNew={() => startNew('story')} onEndless={() => startNew('endless')} onContinue={() => setPlaying(true)} />;
   }
 
   const relicShown = relicInfo ? relicById(relicInfo) : null;
@@ -202,6 +209,11 @@ export default function LanternDeep() {
             <Icon name="gold" size={15} />
             <b>{run.gold}</b>
           </span>
+          {isEndless(run) && (
+            <span className="ld-stat" title={`Endless: depth ${depthOf(run) + 1}`}>
+              D<b>{depthOf(run) + 1}</b>
+            </span>
+          )}
           <span className="ld-stat" title={`Floor ${floorOf(run) || 0} of ${FLOORS}`}>
             F<b>{floorOf(run) || 0}</b>
             <span className="ld-max">/{FLOORS}</span>
@@ -304,7 +316,7 @@ export default function LanternDeep() {
       )}
       {run.screen === 'event' && <EventView run={run} act={act} />}
       {run.screen === 'treasure' && <TreasureView run={run} act={act} />}
-      {(run.screen === 'over' || run.screen === 'won') && <EndView run={run} onNew={startNew} onTitle={() => setPlaying(false)} />}
+      {(run.screen === 'over' || run.screen === 'won') && <EndView run={run} onNew={() => startNew(run.mode ?? 'story')} onTitle={() => setPlaying(false)} />}
 
       {showDeck && (
         <Modal title={pile ? `Your deck · ${pile.left} of ${run.deck.length} left to draw` : `Your deck · ${run.deck.length} cards`} onClose={() => setShowDeck(false)}>
@@ -375,7 +387,7 @@ export default function LanternDeep() {
 
 /* ---------- title ---------- */
 
-function Title({ run, stats, onNew, onContinue }: { run: Run | null; stats: Stats; onNew: () => void; onContinue: () => void }) {
+function Title({ run, stats, onNew, onEndless, onContinue }: { run: Run | null; stats: Stats; onNew: () => void; onEndless: () => void; onContinue: () => void }) {
   return (
     <div className="ld ld-title">
       <div className="ld-title-art">
@@ -395,23 +407,31 @@ function Title({ run, stats, onNew, onContinue }: { run: Run | null; stats: Stat
         <div className="ld-row">
           {run && (
             <button type="button" className="ld-btn ld-pri" onClick={onContinue}>
-              Continue · floor {floorOf(run) || 1}
+              Continue · {isEndless(run) ? `endless, depth ${depthOf(run) + 1} floor ${floorOf(run) || 1}` : `floor ${floorOf(run) || 1}`}
             </button>
           )}
           <button type="button" className={run ? 'ld-btn' : 'ld-btn ld-pri'} onClick={onNew}>
             {run ? 'New run' : 'Start a run'}
           </button>
+          <button type="button" className="ld-btn" onClick={onEndless}>
+            Endless run
+          </button>
         </div>
+        <p className="ld-note">Endless: after the Hollow King a new, harder dungeon begins. Merchants also sell max HP. How deep can you go?</p>
         {run && <p className="ld-note">Starting a new run replaces the saved one.</p>}
         {stats.runs > 0 && (
           <p className="ld-note mono">
             runs {stats.runs} · wins {stats.wins} · deepest floor {stats.bestFloor}
+            {stats.bestEndless ? ` · endless best ${endlessLabel(stats.bestEndless)}` : ''}
           </p>
         )}
       </div>
     </div>
   );
 }
+
+/** e.g. 27 floors -> "depth 3, floor 3". */
+const endlessLabel = (total: number) => `depth ${Math.floor((total - 1) / FLOORS) + 1}, floor ${((total - 1) % FLOORS) + 1}`;
 
 /* ---------- map ---------- */
 
@@ -1173,8 +1193,11 @@ function RewardView({ run, act }: { run: Run; act: Act }) {
   const pickedCard = picked === null ? null : rw.cards[picked];
   return (
     <section className="ld-panel ld-room">
-      <h3 className="ld-room-title">Victory</h3>
-      <p className="ld-muted">You found {rw.gold} gold.</p>
+      <h3 className="ld-room-title">{rw.nextDepth ? 'The Hollow King falls' : 'Victory'}</h3>
+      <p className="ld-muted">
+        You found {rw.gold} gold.
+        {rw.nextDepth && ` A stair leads further down: depth ${depthOf(run) + 2} is harder. You rest a little (+30% HP) on the way.`}
+      </p>
       {rw.relic && (
         <>
           <h4>Relic</h4>
@@ -1264,6 +1287,11 @@ function ShopView({ run, act, onRemove }: { run: Run; act: Act; onRemove: () => 
         <button type="button" className="ld-btn" disabled={s.healUsed || run.gold < s.healPrice || run.hp >= run.max} onClick={() => act(shopHeal)}>
           {s.healUsed ? 'Healed' : `Heal 20 HP · ${s.healPrice}`}
         </button>
+        {s.hpUpPrice != null && (
+          <button type="button" className="ld-btn" disabled={s.hpUpUsed || run.gold < s.hpUpPrice} onClick={() => act(shopHpUp)}>
+            {s.hpUpUsed ? `Max HP +${HP_UP} bought` : `Max HP +${HP_UP} · ${s.hpUpPrice}`}
+          </button>
+        )}
       </div>
       <div className="ld-row ld-gap">
         <button type="button" className="ld-btn ld-pri" onClick={() => act(backToMap)}>
@@ -1366,12 +1394,14 @@ function EndView({ run, onNew, onTitle }: { run: Run; onNew: () => void; onTitle
       <p className="ld-muted">
         {won
           ? 'The crown rolls into the dark and the deep goes quiet. You climb back up into the light.'
-          : `The run ends on floor ${floorOf(run)}. The next run starts from the top with a fresh deck.`}
+          : isEndless(run)
+            ? `The endless run ends at ${endlessLabel(totalFloor(run))}: ${totalFloor(run)} floors down.`
+            : `The run ends on floor ${floorOf(run)}. The next run starts from the top with a fresh deck.`}
       </p>
       <dl className="ld-summary mono">
         <div>
-          <dt>floor</dt>
-          <dd>{floorOf(run)}</dd>
+          <dt>{isEndless(run) ? 'floors down' : 'floor'}</dt>
+          <dd>{isEndless(run) ? totalFloor(run) : floorOf(run)}</dd>
         </div>
         <div>
           <dt>fights won</dt>
