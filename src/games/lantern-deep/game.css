@@ -1483,3 +1483,9 @@ button.ld-intent {
     font-size: 10px;
   }
 }
+/* deck view in a fight: cards out of the draw pile */
+.ld-card.faded {
+  opacity: 0.32;
+  filter: grayscale(0.7);
+  box-shadow: none;
+}

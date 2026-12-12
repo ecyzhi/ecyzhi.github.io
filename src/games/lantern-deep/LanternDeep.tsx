@@ -180,6 +180,14 @@ export default function LanternDeep() {
   }
 
   const relicShown = relicInfo ? relicById(relicInfo) : null;
+  // In a fight: how many cards are left to draw, and which deck cards are out of the draw pile.
+  const pile =
+    run.screen === 'battle' && run.battle
+      ? (() => {
+          const inDraw = new Set(run.battle.draw.map((c) => c.id));
+          return { left: run.battle.draw.length, drawn: new Set(run.deck.filter((c) => !inDraw.has(c.id)).map((c) => c.id)) };
+        })()
+      : null;
 
   return (
     <div className={`ld ld-fit${run.screen === 'battle' || run.screen === 'map' ? ' ld-fill' : ''}`} ref={topRef}>
@@ -218,9 +226,14 @@ export default function LanternDeep() {
           })}
         </div>
         <div className="ld-top-actions">
-          <button type="button" className="ld-icon-btn ld-deck-btn" onClick={() => setShowDeck(true)} aria-label={`Your deck, ${run.deck.length} cards`}>
+          <button
+            type="button"
+            className="ld-icon-btn ld-deck-btn"
+            onClick={() => setShowDeck(true)}
+            aria-label={pile ? `Your deck: ${pile.left} of ${run.deck.length} cards left to draw` : `Your deck, ${run.deck.length} cards`}
+          >
             <Icon name="deck" size={17} />
-            <span className="mono">{run.deck.length}</span>
+            <span className="mono">{pile ? `${pile.left}/${run.deck.length}` : run.deck.length}</span>
           </button>
           <button type="button" className="ld-icon-btn" onClick={toggleFocus} aria-pressed={focus} aria-label={focus ? 'Exit full screen' : 'Full screen'} title={focus ? 'Exit full screen' : 'Full screen'}>
             <Icon name={focus ? 'shrink' : 'expand'} size={17} />
@@ -294,8 +307,9 @@ export default function LanternDeep() {
       {(run.screen === 'over' || run.screen === 'won') && <EndView run={run} onNew={startNew} onTitle={() => setPlaying(false)} />}
 
       {showDeck && (
-        <Modal title={`Your deck · ${run.deck.length} cards`} onClose={() => setShowDeck(false)}>
-          <DeckGrid cards={run.deck} />
+        <Modal title={pile ? `Your deck · ${pile.left} of ${run.deck.length} left to draw` : `Your deck · ${run.deck.length} cards`} onClose={() => setShowDeck(false)}>
+          {pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
+          <DeckGrid cards={run.deck} drawn={pile?.drawn} />
         </Modal>
       )}
       {picker && (
@@ -1084,7 +1098,7 @@ function Breakdown({ s }: { s: Score }) {
 
 /* ---------- cards ---------- */
 
-function CardView({ card, selected, scoring, onClick, small }: { card: Card; selected?: boolean; scoring?: boolean; onClick?: () => void; small?: boolean }) {
+function CardView({ card, selected, scoring, onClick, small, faded }: { card: Card; selected?: boolean; scoring?: boolean; onClick?: () => void; small?: boolean; faded?: boolean }) {
   const label = `${card.r} of ${suitName(card.s)}${card.bonus ? `, +${card.bonus}` : ''}${card.mod ? `, ${MODS[card.mod].name}: ${MODS[card.mod].text}` : ''}`;
   const inner = (
     <>
@@ -1096,26 +1110,26 @@ function CardView({ card, selected, scoring, onClick, small }: { card: Card; sel
       {card.bonus > 0 && <span className="ld-bonus mono">+{card.bonus}</span>}
     </>
   );
-  const cls = `ld-card s-${card.s}${scoring ? ' scoring' : ''}${small ? ' small' : ''}${card.mod ? ` has-mod m-${card.mod}` : ''}`;
+  const cls = `ld-card s-${card.s}${scoring ? ' scoring' : ''}${small ? ' small' : ''}${faded ? ' faded' : ''}${card.mod ? ` has-mod m-${card.mod}` : ''}`;
   return onClick ? (
     <button type="button" className={cls} aria-pressed={selected} aria-label={label} title={label} onClick={onClick}>
       {inner}
     </button>
   ) : (
-    <div className={cls} title={label} aria-label={label} role="img">
+    <div className={cls} title={faded ? `${label} (drawn)` : label} aria-label={faded ? `${label}, drawn` : label} role="img">
       {inner}
     </div>
   );
 }
 
-function DeckGrid({ cards, onPick }: { cards: Card[]; onPick?: (id: number) => void }) {
+function DeckGrid({ cards, onPick, drawn }: { cards: Card[]; onPick?: (id: number) => void; drawn?: Set<number> }) {
   const sorted = [...cards].sort((a, b) => a.s.localeCompare(b.s) || a.r - b.r);
   const mods = cards.filter((c) => c.mod);
   return (
     <>
       <div className="ld-deck">
         {sorted.map((c) => (
-          <CardView key={c.id} card={c} small onClick={onPick ? () => onPick(c.id) : undefined} />
+          <CardView key={c.id} card={c} small faded={drawn?.has(c.id)} onClick={onPick ? () => onPick(c.id) : undefined} />
         ))}
       </div>
       {!onPick && mods.length > 0 && (
