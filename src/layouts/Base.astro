@@ -7,12 +7,14 @@ import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
 interface Props {
+  /** Draw under the notch and rounded corners (the page must pad for env(safe-area-inset-*) itself). */
+  coverSafeArea?: boolean;
   title?: string;
   description?: string;
   /** Keep the page out of search results (used by the 404 page). */
   noindex?: boolean;
 }
-const { title, description = site.description, noindex = false } = Astro.props;
+const { title, description = site.description, noindex = false, coverSafeArea = false } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : `${site.name} · Software engineer`;
 const canonical = new URL(Astro.url.pathname, site.url).href;
 ---
@@ -20,7 +22,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content={`width=device-width, initial-scale=1${coverSafeArea ? ', viewport-fit=cover' : ''}`} />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}

@@ -6,6 +6,7 @@ import { faqs, steps } from '../../games/lantern-deep/help';
 
 ---
 <Base
+  coverSafeArea
   title="Lantern Deep · roguelike card game"
   description="A free roguelike deckbuilder you play in the browser. Fight down twelve dungeon floors by playing poker hands, collect relics and build your deck. Works on phone and desktop."
 >
@@ -54,9 +55,29 @@ import { faqs, steps } from '../../games/lantern-deep/help';
   :global(html.ld-focus .site-header) {
     display: none;
   }
+  /* viewport-fit=cover: keep the header and the game clear of the notch,
+     the home indicator and the rounded screen corners. */
+  :global(.site-header) {
+    padding-top: env(safe-area-inset-top);
+  }
+  .page {
+    padding-left: max(24px, env(safe-area-inset-left));
+    padding-right: max(24px, env(safe-area-inset-right));
+  }
   :global(html.ld-playing) .page {
-    padding-top: 8px;
-    padding-bottom: 8px;
+    --ld-hdr: calc(65px + env(safe-area-inset-top));
+    --ld-pt: 8px;
+    --ld-pb: max(12px, env(safe-area-inset-bottom));
+    padding-top: var(--ld-pt);
+    padding-bottom: var(--ld-pb);
+  }
+  /* Full screen has no header, so the game needs its own gap from the top corners. */
+  :global(html.ld-focus) .page {
+    --ld-hdr: 0px;
+    --ld-pt: max(16px, env(safe-area-inset-top));
+    --ld-pb: max(16px, env(safe-area-inset-bottom));
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
   }
   .page {
     max-width: 1100px;
@@ -65,8 +86,8 @@ import { faqs, steps } from '../../games/lantern-deep/help';
   }
   @media (max-width: 480px) {
     .page {
-      padding-left: 12px;
-      padding-right: 12px;
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
     }
   }
   .crumbs {

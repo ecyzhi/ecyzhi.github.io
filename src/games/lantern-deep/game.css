@@ -924,7 +924,7 @@ button.ld-intent {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 1fr);
-  min-height: calc(100dvh - 65px - 16px);
+  min-height: calc(100dvh - var(--ld-hdr, 65px) - var(--ld-pt, 8px) - var(--ld-pb, 8px));
 }
 .ld-fit:not(.ld-fill) {
   align-content: start;
@@ -1422,12 +1422,9 @@ button.ld-intent {
   }
 }
 /* full screen: the site header is hidden too */
-:root.ld-focus .ld.ld-fit {
-  min-height: calc(100dvh - 16px);
+.ld-toast {
+  margin-top: env(safe-area-inset-top);
 }
 :root.ld-focus .ld-toast {
   top: 12px;
-}
-:root.ld-focus .ld.ld-fit {
-  padding-top: env(safe-area-inset-top);
 }
