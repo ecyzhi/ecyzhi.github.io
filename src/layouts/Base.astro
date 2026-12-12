@@ -85,6 +85,22 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     </main>
     <Footer />
     <script>
+      // If a tool's or game's script fails to load (for example a page left
+      // over from before a deploy asks for a file the deploy removed), reload
+      // once to get the current page instead of leaving its loading message up.
+      window.addEventListener('astro:hydration-error', (e) => {
+        const err = (e as CustomEvent<{ error?: unknown }>).detail?.error;
+        const msg = String((err as Error | undefined)?.message ?? err ?? '');
+        if (!/dynamically imported module|module script failed|error loading dynamically imported/i.test(msg)) return;
+        try {
+          const key = 'reloaded-for-module:' + location.pathname;
+          if (sessionStorage.getItem(key)) return;
+          sessionStorage.setItem(key, '1');
+        } catch {
+          return;
+        }
+        location.reload();
+      });
       // In production, register the service worker so the site installs as an
       // app and works offline. It takes over the old Flutter site's worker
       // (same scope) and clears its caches. In dev, remove any worker so local
