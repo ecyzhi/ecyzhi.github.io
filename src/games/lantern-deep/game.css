@@ -677,8 +677,12 @@
 .ld-card.m-gilded {
   border-color: var(--accent);
 }
-button.ld-card:hover {
-  border-color: var(--line-strong);
+/* Only on devices with a real pointer: on phones the last tapped card keeps
+   :hover, which used to override the selected border on that one card. */
+@media (hover: hover) {
+  button.ld-card:not([aria-pressed='true']):hover {
+    border-color: var(--line-strong);
+  }
 }
 .ld-card[aria-pressed='true'] {
   transform: translateY(-12px);
