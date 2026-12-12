@@ -74,6 +74,14 @@ export default function LanternDeep() {
     return () => document.documentElement.classList.remove('ld-playing');
   }, [inRun]);
 
+  // In portrait the fight and the map fit exactly, so the page doesn't scroll at all.
+  const locked = inRun && (run?.screen === 'battle' || run?.screen === 'map');
+  useEffect(() => {
+    document.documentElement.classList.toggle('ld-locked', locked);
+    if (locked) window.scrollTo({ top: 0 });
+    return () => document.documentElement.classList.remove('ld-locked');
+  }, [locked]);
+
   // Full screen: hides the site header too, and asks the browser for real
   // full screen where it allows it (not on iPhone, where the CSS alone applies).
   const [focus, setFocus] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('lantern-deep:focus') === '1');
