@@ -1,26 +1,16 @@
 ---
 import Base from '../../layouts/Base.astro';
 import LanternDeep from '../../games/lantern-deep/LanternDeep';
+import { faqs, steps } from '../../games/lantern-deep/help';
 
-const steps = [
-  { title: 'Pick a path', body: 'Twelve floors of fights, elites, shrines, campfires, merchants and treasure, ending with the Hollow King.' },
-  { title: 'Play poker hands', body: 'Each turn you hold 8 cards. Play up to 5 as a hand: pairs, straights, flushes and more. You get 2 plays and 2 discards a turn.' },
-  { title: 'Build your deck', body: 'Win cards, relics and gold. Sharpen, remove and buy cards so your favourite hands hit harder.' },
-];
-const faqs = [
-  { q: 'How is a hand scored?', a: 'Score = (the hand’s base + the ranks of the cards that make the hand) × the hand’s multiplier. A pair of 7s is (4 + 7 + 7) × 2 = 36. Rune cards and many relics add to the multiplier.' },
-  { q: 'What do the suits do?', a: 'Every scoring card claims an equal share of the score. Blade, Herb and Rune shares are damage. Shield shares become block, which soaks up the enemy’s next attack. Herbs also heal 2 HP and Runes add +1 multiplier.' },
-  { q: 'How do I know what the enemy will do?', a: 'The badge above the enemy shows its next move: how hard it will hit, whether it will block, grow stronger, or weaken you. Plan your block around it.' },
-  { q: 'What are the marks on some cards?', a: 'Special cards carry a mod such as Ember (+6 base), Glass (doubles the multiplier, may shatter), Echo (scores twice), Gilded (gold), Iron (block if held), Thorn (bleed), Moon (draw) or Wild (any suit for a flush). Tap a card or open your deck to read them.' },
-  { q: 'Is my run saved?', a: 'Yes. Your run is saved in this browser after every move, so you can close the tab and continue later. Nothing is sent anywhere.' },
-];
+
 ---
 <Base
   title="Lantern Deep · roguelike card game"
   description="A free roguelike deckbuilder you play in the browser. Fight down twelve dungeon floors by playing poker hands, collect relics and build your deck. Works on phone and desktop."
 >
   <div class="wrap page">
-    <nav aria-label="Breadcrumb" class="crumbs mono"><a href="/games/">games</a> / <span aria-current="page">lantern deep</span></nav>
+    <nav aria-label="Breadcrumb" class="crumbs mono ld-page-extra"><a href="/games/">games</a> / <span aria-current="page">lantern deep</span></nav>
     <h1 class="visually-hidden">Lantern Deep</h1>
 
     <LanternDeep client:only="react">
@@ -30,7 +20,7 @@ const faqs = [
       </div>
     </LanternDeep>
 
-    <section class="how" aria-labelledby="how">
+    <section class="how ld-page-extra" aria-labelledby="how">
       <h2 id="how">How to play</h2>
       <ol class="steps">
         {steps.map((s, i) => (
@@ -43,7 +33,7 @@ const faqs = [
       </ol>
     </section>
 
-    <section class="faq" aria-labelledby="faq">
+    <section class="faq ld-page-extra" aria-labelledby="faq">
       <h2 id="faq">Questions</h2>
       {faqs.map((f) => (
         <details>
@@ -56,6 +46,18 @@ const faqs = [
 </Base>
 
 <style>
+  /* While a run is open the game takes the whole screen; How to play moves into its menu. */
+  :global(html.ld-playing) .ld-page-extra,
+  :global(html.ld-playing .site-footer) {
+    display: none;
+  }
+  :global(html.ld-focus .site-header) {
+    display: none;
+  }
+  :global(html.ld-playing) .page {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
   .page {
     max-width: 1100px;
     padding-top: 24px;
