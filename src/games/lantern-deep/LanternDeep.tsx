@@ -639,7 +639,7 @@ function BattleView(props: {
               ))}
             </tbody>
           </table>
-          <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier.</p>
+          <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage.</p>
           {score ? <Breakdown s={score} /> : <p className="ld-note">Select cards to see how their score adds up.</p>}
         </details>
         <div className="ld-panel">
@@ -698,9 +698,35 @@ function Breakdown({ s }: { s: Score }) {
         <dt>Score</dt>
         <dd>
           {s.base} × {fmtMult(s)} = <b>{s.total}</b>
-          {s.block > 0 && ` (${s.dmg} damage, ${s.block} block from Shields)`}
         </dd>
       </div>
+      <div>
+        <dt>Split</dt>
+        <dd>
+          {s.shields === 0 ? (
+            <>
+              no Shields, so all {s.total} is <b className="hit">damage</b>
+            </>
+          ) : s.shields === s.cards ? (
+            <>
+              all Shields, so all {s.total} is <b className="blk">block</b>
+            </>
+          ) : (
+            <>
+              {s.shields} of {s.cards} cards are Shields: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
+              <b className="hit">{s.dmg} damage</b>
+            </>
+          )}
+        </dd>
+      </div>
+      {s.heal > 0 && (
+        <div>
+          <dt>Heal</dt>
+          <dd>
+            {s.herbs} Herb{s.herbs > 1 ? 's' : ''} = <b className="heal">+{s.heal} HP</b>
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
