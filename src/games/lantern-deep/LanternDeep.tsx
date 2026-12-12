@@ -64,6 +64,25 @@ export default function LanternDeep() {
 
   useEffect(() => saveRun(run), [run]);
 
+  // Fade the relic row's right edge while more relics are scrolled out of view.
+  const relicsRef = useRef<HTMLDivElement>(null);
+  const checkRelics = () => {
+    const el = relicsRef.current;
+    if (el) el.classList.toggle('ld-more', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
+  };
+  useEffect(() => {
+    checkRelics();
+    window.addEventListener('resize', checkRelics);
+    return () => window.removeEventListener('resize', checkRelics);
+  });
+
+  // A tapped relic's description shows for a few seconds, then hides.
+  useEffect(() => {
+    if (!relicInfo) return;
+    const t = setTimeout(() => setRelicInfo(null), 4000);
+    return () => clearTimeout(t);
+  }, [relicInfo]);
+
   /** Apply a rule from engine.ts to a copy of the run. */
   function act(fn: (r: Run) => Fx[] | void) {
     const prev = runRef.current;
@@ -109,64 +128,66 @@ export default function LanternDeep() {
   }, [outOfPlays, run?.battle?.turn]);
 
   if (!playing || !run) {
-    return <Title run={run} stats={stats} onNew={startNew} onContinue={() => setPlaying(true)} />;
+    return <Title run={run} stats={stats} onNew={startNew} onContinue={() => {
+          setPlaying(true);
+          requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start' }));
+        }} />;
   }
 
   const relicShown = relicInfo ? relicById(relicInfo) : null;
 
   return (
-    <div className="ld" ref={topRef}>
+    <div className={`ld${run.screen === 'battle' ? ' ld-fit' : ''}`} ref={topRef}>
       <div className="ld-top">
         <div className="ld-stats">
           <span className="ld-stat" title="Health">
-            <Icon name="heart" size={16} />
-            <b>{run.hp}</b>/{run.max}
+            <Icon name="heart" size={15} />
+            <b>{run.hp}</b>
+            <span className="ld-max">/{run.max}</span>
           </span>
           <span className="ld-stat" title="Gold">
-            <Icon name="gold" size={16} />
+            <Icon name="gold" size={15} />
             <b>{run.gold}</b>
           </span>
-          <span className="ld-stat" title="Floor">
-            Floor <b>{floorOf(run) || 0}</b>/{FLOORS}
+          <span className="ld-stat" title={`Floor ${floorOf(run) || 0} of ${FLOORS}`}>
+            F<b>{floorOf(run) || 0}</b>
+            <span className="ld-max">/{FLOORS}</span>
           </span>
         </div>
+        <div className="ld-relics" aria-label="Relics" ref={relicsRef} onScroll={checkRelics}>
+          {run.relics.map((id) => {
+            const r = relicById(id);
+            return (
+              <button
+                type="button"
+                key={id}
+                className="ld-icon-btn ld-relic"
+                aria-pressed={relicInfo === id}
+                aria-label={`${r.name}: ${r.text}`}
+                title={`${r.name}: ${r.text}`}
+                onClick={() => setRelicInfo(relicInfo === id ? null : id)}
+              >
+                <Icon name={r.icon} size={17} />
+              </button>
+            );
+          })}
+        </div>
         <div className="ld-top-actions">
-          <button type="button" className="ld-btn ld-small" onClick={() => setShowDeck(true)}>
-            <Icon name="deck" size={16} /> Deck {run.deck.length}
+          <button type="button" className="ld-icon-btn ld-deck-btn" onClick={() => setShowDeck(true)} aria-label={`Your deck, ${run.deck.length} cards`}>
+            <Icon name="deck" size={17} />
+            <span className="mono">{run.deck.length}</span>
           </button>
-          <button type="button" className="ld-btn ld-small ld-ghost" onClick={() => setConfirmQuit(true)}>
-            Menu
+          <button type="button" className="ld-icon-btn" onClick={() => setConfirmQuit(true)} aria-label="Menu">
+            <Icon name="menu" size={18} />
           </button>
         </div>
       </div>
-
-      <div className="ld-relics" aria-label="Relics">
-        {run.relics.map((id) => {
-          const r = relicById(id);
-          return (
-            <button
-              type="button"
-              key={id}
-              className="ld-relic"
-              aria-pressed={relicInfo === id}
-              onClick={() => setRelicInfo(relicInfo === id ? null : id)}
-              title={r.text}
-            >
-              <Icon name={r.icon} size={16} />
-              {r.name}
-            </button>
-          );
-        })}
-      </div>
-      <p className="ld-rdesc" aria-live="polite">
-        {relicShown ? (
-          <>
-            <b>{relicShown.name}:</b> {relicShown.text}
-          </>
-        ) : (
-          'Tap a relic to see what it does.'
-        )}
-      </p>
+      {relicShown && (
+        <div className="ld-toast" role="status" onClick={() => setRelicInfo(null)}>
+          <b>{relicShown.name}</b>
+          {relicShown.text}
+        </div>
+      )}
 
       {run.screen === 'map' && <MapView run={run} onEnter={(id) => act((r) => enterNode(r, id))} />}
       {run.screen === 'battle' && (
@@ -425,7 +446,21 @@ function IntentView({ m, str }: { m: Intent; str: number }) {
   return <>{parts}</>;
 }
 
+/** What a status does, for the info cards. */
+const STATUS_TEXT: Record<string, string> = {
+  block: 'Soaks up incoming damage. Yours lasts until your next turn; an enemy’s lasts until its next move.',
+  strength: 'Adds this much damage to every hit, for the rest of the fight. It stacks.',
+  bleed: 'Takes this much damage at the start of its turn, then bleed drops by 1.',
+  weak: 'Your hands score ×0.75 for this many more turns.',
+  dim: 'Your lantern is dim: you hold 1 fewer card next turn.',
+};
+
 function describeIntent(m: Intent, str: number) {
+  const t = describeMove(m, str);
+  return `Next: ${t.charAt(0).toLowerCase()}${t.slice(1)}.`;
+}
+
+function describeMove(m: Intent, str: number) {
   const out: string[] = [];
   if (m.atk) out.push(`attack for ${m.atk + str}${(m.hits ?? 1) > 1 ? ` ${m.hits} times` : ''}`);
   if (m.blk) out.push(`gain ${m.blk} block`);
@@ -433,7 +468,75 @@ function describeIntent(m: Intent, str: number) {
   if (m.heal) out.push(`heal ${m.heal}`);
   if (m.weak) out.push(`make you weak for ${m.weak} turns (score ×0.75)`);
   if (m.dim) out.push('dim your lantern (draw 1 fewer card)');
-  return `Next: ${out.join(', ')}.`;
+  const text = out.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function StatusList({ items }: { items: { key: string; label: string; value: string | number; cls: string; icon: string }[] }) {
+  if (!items.length) return <p className="ld-muted">No effects right now.</p>;
+  return (
+    <ul className="ld-status-list">
+      {items.map((it) => (
+        <li key={it.key}>
+          <span className={`ld-status-tag ${it.cls}`}>
+            <Icon name={it.icon} size={15} />
+            {it.label} {it.value}
+          </span>
+          <span className="ld-muted">{STATUS_TEXT[it.key]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function EnemyInfo({ run }: { run: Run }) {
+  const e = run.battle!.enemy;
+  const def = enemyById(e.id);
+  const next = e.step % def.moves.length;
+  const effects = [
+    e.blk > 0 && { key: 'block', label: 'Block', value: e.blk, cls: 'blk', icon: 'blk' },
+    e.str > 0 && { key: 'strength', label: 'Strength', value: e.str, cls: 'buf', icon: 'str' },
+    e.bleed > 0 && { key: 'bleed', label: 'Bleed', value: e.bleed, cls: 'hit', icon: 'bleed' },
+  ].filter(Boolean) as Parameters<typeof StatusList>[0]['items'];
+  return (
+    <>
+      <p className="ld-muted">{def.text.replace(/^(Elite|Boss)\. /, '')}</p>
+      <h4 className="ld-info-h">Effects</h4>
+      <StatusList items={effects} />
+      <h4 className="ld-info-h">Moves, in order</h4>
+      <ol className="ld-moves">
+        {def.moves.map((m, i) => (
+          <li key={i} className={i === next ? 'next' : ''}>
+            <span className="ld-move-badge">
+              <IntentView m={m} str={e.str} />
+            </span>
+            <span>
+              {describeMove(m, e.str)}.{i === next && <b className="ld-next-tag"> Next</b>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="ld-note">After the last move it starts again from the top. Attack numbers include its current strength.</p>
+    </>
+  );
+}
+
+function PlayerInfo({ run }: { run: Run }) {
+  const b = run.battle!;
+  const effects = [
+    b.blk > 0 && { key: 'block', label: 'Block', value: b.blk, cls: 'blk', icon: 'blk' },
+    b.weak > 0 && { key: 'weak', label: 'Weak', value: b.weak, cls: 'deb', icon: 'weak' },
+    b.dim > 0 && { key: 'dim', label: 'Dim', value: '', cls: 'deb', icon: 'dim' },
+  ].filter(Boolean) as Parameters<typeof StatusList>[0]['items'];
+  return (
+    <>
+      <p className="ld-muted">
+        {run.hp} of {run.max} HP. You hold {handSize(run)} cards and get {b.plays} plays and {b.discs} discards left this turn.
+      </p>
+      <h4 className="ld-info-h">Effects</h4>
+      <StatusList items={effects} />
+    </>
+  );
 }
 
 function Floats({ list, target }: { list: Float[]; target: Fx['target'] }) {
@@ -481,6 +584,13 @@ function BattleView(props: {
   const busy = b.plays === 0;
   const prevHp = useRef({ p: run.hp, e: e.hp });
   const [shake, setShake] = useState<'p' | 'e' | null>(null);
+  const wide = useMedia('(min-width: 1000px)');
+  const [tab, setTab] = useState<Tab>('score');
+  const [sheet, setSheet] = useState(false);
+  const openInfo = (t: Tab) => {
+    setTab(t);
+    if (!wide) setSheet(true);
+  };
   useEffect(() => {
     if (e.hp < prevHp.current.e) setShake('e');
     else if (run.hp < prevHp.current.p) setShake('p');
@@ -507,164 +617,341 @@ function BattleView(props: {
     return () => window.removeEventListener('keydown', onKey);
   });
 
+  const size = handSize(run);
+  const empty = Math.max(0, size - hand.length);
+  const dimSlots = Math.min(empty, b.dimmed ?? 0);
+
+  return (
+    <div className="ld-fight">
+      <div className="ld-fight-main">
+        <section className="ld-stage">
+          <span className="ld-hint">
+            Draw pile {b.draw.length}
+            <span className="ld-hide-phone"> · tap a fighter for details</span>
+          </span>
+          <button type="button" className="ld-intent" onClick={() => openInfo('enemy')} title={describeIntent(intent, e.str)} aria-label={`${describeIntent(intent, e.str)} Show all its moves.`}>
+            <IntentView m={intent} str={e.str} />
+          </button>
+          <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
+            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="The Lantern Bearer: show your effects">
+              <span className="ld-sprite">
+                <PlayerSprite />
+              </span>
+              <span className="ld-name">The Lantern Bearer</span>
+            </button>
+            <Bar hp={run.hp} max={run.max} />
+            <button type="button" className="ld-ent-stats mono" onClick={() => openInfo('you')} aria-label="Show your effects">
+              <span>
+                {run.hp}/{run.max}
+              </span>
+              {b.blk > 0 && (
+                <span className="blk">
+                  <Icon name="blk" size={13} />
+                  {b.blk}
+                </span>
+              )}
+              {b.weak > 0 && (
+                <span className="deb" title="Weak: your score is ×0.75">
+                  <Icon name="weak" size={13} />
+                  {b.weak}
+                </span>
+              )}
+              {b.dim > 0 && (
+                <span className="deb" title="Dim: draw 1 fewer card next turn">
+                  <Icon name="dim" size={13} />
+                </span>
+              )}
+            </button>
+            <Floats list={floats} target="player" />
+          </div>
+          <div className={`ld-ent${shake === 'e' ? ' shake' : ''}`}>
+            <button type="button" className="ld-ent-btn" onClick={() => openInfo('enemy')} aria-label={`${def.name}: show its moves and effects`}>
+              <span className="ld-sprite">
+                <EnemySprite id={e.id} name={def.name} />
+              </span>
+              <span className="ld-name">{def.name}</span>
+            </button>
+            <Bar hp={e.hp} max={e.max} />
+            <button type="button" className="ld-ent-stats mono" onClick={() => openInfo('enemy')} aria-label="Show the enemy's effects">
+              <span>
+                {e.hp}/{e.max}
+              </span>
+              {e.blk > 0 && (
+                <span className="blk">
+                  <Icon name="blk" size={13} />
+                  {e.blk}
+                </span>
+              )}
+              {e.str > 0 && (
+                <span className="buf" title="Strength: adds to each hit">
+                  <Icon name="str" size={13} />
+                  {e.str}
+                </span>
+              )}
+              {e.bleed > 0 && (
+                <span className="hit" title="Bleed: takes this much damage at the start of its turn">
+                  <Icon name="bleed" size={13} />
+                  {e.bleed}
+                </span>
+              )}
+            </button>
+            <Floats list={floats} target="enemy" />
+          </div>
+        </section>
+
+        <section className="ld-score" aria-live="polite">
+          <div className="ld-score-text">
+            <div className="ld-hand-name">{score ? score.name : 'Pick 1 to 5 cards'}</div>
+            <div className="ld-split">
+              {score
+                ? [
+                    score.dmg > 0 && <span key="d" className="hit">{score.dmg} dmg</span>,
+                    score.block > 0 && <span key="b" className="blk">{score.block} block</span>,
+                    score.heal > 0 && <span key="h" className="heal">+{score.heal} HP</span>,
+                    score.gold > 0 && <span key="g">+{score.gold} gold</span>,
+                    score.bleed > 0 && <span key="l">{score.bleed} bleed</span>,
+                  ].filter(Boolean)
+                : `You hold ${size} cards`}
+            </div>
+          </div>
+          <div className="ld-calc mono">
+            <span className="ld-chip">{score?.base ?? 0}</span>×<span className={`ld-chip ld-mult${score && fmtMult(score).length > 3 ? " ld-long" : ""}`}>{score ? fmtMult(score) : 0}</span>
+          </div>
+          <span className="ld-total">{score?.total ?? 0}</span>
+          <button type="button" className="ld-icon-btn ld-info-btn" onClick={() => openInfo('score')} aria-label="How the score adds up, hands and suits">
+            <Icon name="info" size={19} />
+          </button>
+        </section>
+
+        <div className="ld-hand" style={{ ['--n' as string]: Math.max(size, hand.length) }}>
+          {hand.map((c) => (
+            <CardView key={c.id} card={c} selected={sel.includes(c.id)} scoring={scoring.has(c.id)} onClick={() => toggle(c.id)} />
+          ))}
+          {Array.from({ length: empty }, (_, i) =>
+            i < dimSlots ? (
+              <span key={`e${i}`} className="ld-slot dim" title="Dimmed: one fewer card this turn" role="img" aria-label="Dimmed: one fewer card this turn">
+                <Icon name="dim" size={16} />
+                <span>dim</span>
+              </span>
+            ) : (
+              <span key={`e${i}`} className="ld-slot" aria-hidden="true" />
+            ),
+          )}
+        </div>
+
+        <div className="ld-actions">
+          <button type="button" className="ld-btn ld-sq" onClick={() => setBySuit(!bySuit)} aria-label={`Sort by ${bySuit ? 'rank' : 'suit'}`} title={`Sort by ${bySuit ? 'rank' : 'suit'}`}>
+            <Icon name="sort" size={19} />
+          </button>
+          <button type="button" className="ld-btn" disabled={busy} onClick={onEnd}>
+            End turn<small className="ld-hide-sm">enemy acts</small>
+          </button>
+          <button type="button" className="ld-btn ld-pri" disabled={!score || !b.plays} onClick={onPlay}>
+            Play hand<small>{b.plays} left</small>
+          </button>
+          <button type="button" className="ld-btn" disabled={!sel.length || !b.discs || busy} onClick={onDiscard}>
+            Discard<small>{b.discs} left</small>
+          </button>
+        </div>
+      </div>
+
+      {wide ? (
+        <aside className="ld-side" aria-label="Details">
+          <InfoTabs run={run} score={score} tab={tab} setTab={setTab} />
+        </aside>
+      ) : (
+        sheet && (
+          <Sheet title="Details" onClose={() => setSheet(false)}>
+            <InfoTabs run={run} score={score} tab={tab} setTab={setTab} />
+          </Sheet>
+        )
+      )}
+    </div>
+  );
+}
+
+type Tab = 'score' | 'enemy' | 'you' | 'log';
+const TABS: [Tab, string][] = [
+  ['score', 'Score'],
+  ['enemy', 'Enemy'],
+  ['you', 'You'],
+  ['log', 'Log'],
+];
+
+/** The details that used to sit under the fight: score breakdown, hands, suits, enemy moves, your effects and the log. */
+function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; tab: Tab; setTab: (t: Tab) => void }) {
+  const def = enemyById(run.battle!.enemy.id);
   return (
     <>
-      <section className="ld-stage">
-        <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
-          <div className="ld-sprite">
-            <PlayerSprite />
-          </div>
-          <div className="ld-name">The Lantern Bearer</div>
-          <Bar hp={run.hp} max={run.max} />
-          <div className="ld-ent-stats mono">
-            <span>
-              {run.hp}/{run.max}
-            </span>
-            {b.blk > 0 && (
-              <span className="blk">
-                <Icon name="blk" size={14} />
-                {b.blk}
-              </span>
-            )}
-            {b.weak > 0 && (
-              <span className="deb" title="Weak: your score is ×0.75">
-                <Icon name="weak" size={14} />
-                {b.weak}
-              </span>
-            )}
-            {b.dim > 0 && (
-              <span className="deb" title="Dim: draw 1 fewer card next turn">
-                <Icon name="dim" size={14} />
-              </span>
-            )}
-          </div>
-          <Floats list={floats} target="player" />
-        </div>
-        <div className={`ld-ent${shake === 'e' ? ' shake' : ''}`}>
-          <div className="ld-intent" title={describeIntent(intent, e.str)} aria-label={describeIntent(intent, e.str)}>
-            <IntentView m={intent} str={e.str} />
-          </div>
-          <div className="ld-sprite">
-            <EnemySprite id={e.id} name={def.name} />
-          </div>
-          <div className="ld-name">{def.name}</div>
-          <Bar hp={e.hp} max={e.max} />
-          <div className="ld-ent-stats mono">
-            <span>
-              {e.hp}/{e.max}
-            </span>
-            {e.blk > 0 && (
-              <span className="blk">
-                <Icon name="blk" size={14} />
-                {e.blk}
-              </span>
-            )}
-            {e.str > 0 && (
-              <span className="buf" title="Strength: adds to each hit">
-                <Icon name="str" size={14} />
-                {e.str}
-              </span>
-            )}
-            {e.bleed > 0 && (
-              <span className="hit" title="Bleed: takes this much damage at the start of its turn">
-                <Icon name="bleed" size={14} />
-                {e.bleed}
-              </span>
-            )}
-          </div>
-          <Floats list={floats} target="enemy" />
-        </div>
-      </section>
-      <p className="ld-intent-text">{describeIntent(intent, e.str)}</p>
-
-      <section className="ld-score" aria-live="polite">
-        <div>
-          <div className="ld-hand-name">{score ? score.name : 'Select cards'}</div>
-          <div className="ld-muted ld-split">
-            {score
-              ? [score.dmg && `${score.dmg} damage`, score.block && `${score.block} block`, score.heal && `+${score.heal} HP`, score.gold && `+${score.gold} gold`, score.bleed && `${score.bleed} bleed`]
-                  .filter(Boolean)
-                  .join(' · ')
-              : `Tap up to 5 cards. You hold ${handSize(run)}.`}
-          </div>
-        </div>
-        <div className="ld-calc mono">
-          <span className="ld-chip">{score?.base ?? 0}</span>×<span className="ld-chip ld-mult">{score ? fmtMult(score) : 0}</span>
-          <span className="ld-total">{score?.total ?? 0}</span>
-        </div>
-      </section>
-
-      <div className="ld-hand" style={{ ['--n' as string]: Math.max(hand.length, 8) }}>
-        {hand.map((c) => (
-          <CardView key={c.id} card={c} selected={sel.includes(c.id)} scoring={scoring.has(c.id)} onClick={() => toggle(c.id)} />
+      <div className="ld-tabs" role="tablist">
+        {TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" className="ld-tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+            {label}
+          </button>
         ))}
       </div>
-
-      <div className="ld-actions">
-        <button type="button" className="ld-btn ld-pri" disabled={!score || !b.plays} onClick={onPlay}>
-          Play hand
-        </button>
-        <button type="button" className="ld-btn" disabled={!sel.length || !b.discs || busy} onClick={onDiscard}>
-          Discard
-        </button>
-        <button type="button" className="ld-btn" disabled={busy} onClick={onEnd}>
-          End turn
-        </button>
-        <button type="button" className="ld-btn ld-ghost" onClick={() => setBySuit(!bySuit)}>
-          Sort by {bySuit ? 'rank' : 'suit'}
-        </button>
-        <span className="ld-count mono">
-          Plays <b>{b.plays}</b> · Discards <b>{b.discs}</b> · Draw <b>{b.draw.length}</b>
-        </span>
-      </div>
-
-      <div className="ld-lower">
-        <details className="ld-panel" open>
-          <summary>Hands</summary>
-          <table className="ld-table">
-            <thead>
-              <tr>
-                <th>Hand</th>
-                <th>Base × Multiplier</th>
-              </tr>
-            </thead>
-            <tbody>
-              {HANDS.map(([n, hb, hm]) => (
-                <tr key={n} className={score?.name === n ? 'hit' : ''}>
-                  <td>{n}</td>
-                  <td>
-                    {hb} × {hm}
-                  </td>
+      <div role="tabpanel" className="ld-tabpanel">
+        {tab === 'score' && (
+          <>
+            {score ? <Breakdown s={score} /> : <p className="ld-note">Pick cards to see how their score adds up.</p>}
+            <table className="ld-table">
+              <thead>
+                <tr>
+                  <th>Hand</th>
+                  <th>Base × Mult</th>
                 </tr>
+              </thead>
+              <tbody>
+                {HANDS.map(([n, hb, hm]) => (
+                  <tr key={n} className={score?.name === n ? 'hit' : ''}>
+                    <td>{n}</td>
+                    <td>
+                      {hb} × {hm}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage.</p>
+            <div className="ld-suits ld-gap">
+              {SUITS.map((s) => (
+                <div key={s.id} className={`s-${s.id}`}>
+                  <Icon name={s.id} size={20} />
+                  <span>
+                    <b>{s.name}</b>
+                    <br />
+                    <span className="ld-muted">{s.text}</span>
+                  </span>
+                </div>
               ))}
-            </tbody>
-          </table>
-          <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage.</p>
-          {score ? <Breakdown s={score} /> : <p className="ld-note">Select cards to see how their score adds up.</p>}
-        </details>
-        <div className="ld-panel">
-          <h3>Suits</h3>
-          <div className="ld-suits">
-            {SUITS.map((s) => (
-              <div key={s.id} className={`s-${s.id}`}>
-                <Icon name={s.id} size={20} />
-                <span>
-                  <b>{s.name}</b>
-                  <br />
-                  <span className="ld-muted">{s.text}</span>
-                </span>
-              </div>
-            ))}
-          </div>
-          <h3 className="ld-gap">Log</h3>
+            </div>
+          </>
+        )}
+        {tab === 'enemy' && (
+          <>
+            <h4 className="ld-info-title">{def.name}</h4>
+            <EnemyInfo run={run} />
+          </>
+        )}
+        {tab === 'you' && (
+          <>
+            <h4 className="ld-info-title">The Lantern Bearer</h4>
+            <PlayerInfo run={run} />
+          </>
+        )}
+        {tab === 'log' && (
           <ol className="ld-log">
-            {run.log.slice(0, 8).map((l, i) => (
+            {run.log.slice(0, 30).map((l, i) => (
               <li key={i}>{l}</li>
             ))}
           </ol>
-        </div>
+        )}
       </div>
     </>
+  );
+}
+
+function useMedia(q: string) {
+  const [m, setM] = useState(() => typeof matchMedia !== 'undefined' && matchMedia(q).matches);
+  useEffect(() => {
+    const mq = matchMedia(q);
+    const on = () => setM(mq.matches);
+    on();
+    mq.addEventListener('change', on);
+    return () => mq.removeEventListener('change', on);
+  }, [q]);
+  return m;
+}
+
+/** A bottom sheet for phones. Close it with the X, a tap outside, Escape, or by
+ *  swiping down: on the handle at any time, or on the content once it is scrolled to the top. */
+function Sheet({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
+  useEffect(() => {
+    const d = ref.current!;
+    if (!d.open) d.showModal();
+    let y0: number | null = null;
+    let dy = 0;
+    let t0 = 0;
+    let armed = false;
+    const start = (y: number, fromGrab: boolean) => {
+      y0 = y;
+      dy = 0;
+      t0 = Date.now();
+      armed = fromGrab || d.scrollTop <= 0;
+    };
+    const move = (y: number, ev: Event) => {
+      if (y0 == null) return;
+      const dist = y - y0;
+      if (!armed) {
+        // Scrolled down: let it scroll, and start dragging once it reaches the top.
+        if (d.scrollTop <= 0 && dist > 0) {
+          armed = true;
+          y0 = y;
+        }
+        return;
+      }
+      if (dist <= 0 && !dy) {
+        armed = d.scrollTop <= 0;
+        return;
+      }
+      dy = Math.max(0, dist);
+      if (ev.cancelable) ev.preventDefault();
+      d.classList.add('drag');
+      d.style.transform = `translateY(${dy}px)`;
+    };
+    const end = () => {
+      if (y0 == null) return;
+      const v = dy / Math.max(1, Date.now() - t0);
+      d.classList.remove('drag');
+      d.style.transform = '';
+      if (dy > 110 || (dy > 30 && v > 0.5)) close.current();
+      y0 = null;
+      dy = 0;
+      armed = false;
+    };
+    const ts = (ev: TouchEvent) => start(ev.touches[0].clientY, !!(ev.target as HTMLElement).closest('.ld-grab'));
+    const tm = (ev: TouchEvent) => move(ev.touches[0].clientY, ev);
+    d.addEventListener('touchstart', ts, { passive: true });
+    d.addEventListener('touchmove', tm, { passive: false });
+    d.addEventListener('touchend', end);
+    d.addEventListener('touchcancel', end);
+    const g = d.querySelector<HTMLElement>('.ld-grab')!;
+    const pd = (ev: PointerEvent) => {
+      if (ev.pointerType === 'touch') return;
+      g.setPointerCapture(ev.pointerId);
+      start(ev.clientY, true);
+    };
+    const pm = (ev: PointerEvent) => ev.pointerType !== 'touch' && move(ev.clientY, ev);
+    const pu = (ev: PointerEvent) => ev.pointerType !== 'touch' && end();
+    g.addEventListener('pointerdown', pd);
+    g.addEventListener('pointermove', pm);
+    g.addEventListener('pointerup', pu);
+    return () => {
+      d.removeEventListener('touchstart', ts);
+      d.removeEventListener('touchmove', tm);
+      d.removeEventListener('touchend', end);
+      d.removeEventListener('touchcancel', end);
+      g.removeEventListener('pointerdown', pd);
+      g.removeEventListener('pointermove', pm);
+      g.removeEventListener('pointerup', pu);
+    };
+  }, []);
+  return (
+    <dialog ref={ref} className="ld-sheet" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={title}>
+      <div className="ld-sheet-body">
+        <div className="ld-grab" aria-hidden="true" />
+        <div className="ld-modal-head">
+          <h3>{title}</h3>
+          <button type="button" className="ld-icon-btn ld-x" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+        {children}
+      </div>
+    </dialog>
   );
 }
 
@@ -1044,8 +1331,8 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
       <div className="ld-modal-body">
         <div className="ld-modal-head">
           <h3>{title}</h3>
-          <button type="button" className="ld-btn ld-small ld-ghost" onClick={onClose}>
-            Close
+          <button type="button" className="ld-icon-btn ld-x" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={18} />
           </button>
         </div>
         {children}
