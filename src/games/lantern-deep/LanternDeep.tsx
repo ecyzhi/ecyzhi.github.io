@@ -803,6 +803,9 @@ function RelicCard({ id, children }: { id: string; children?: ReactNode }) {
 
 function RewardView({ run, act }: { run: Run; act: Act }) {
   const rw = run.reward!;
+  // The pick stays changeable until you confirm it with the button.
+  const [picked, setPicked] = useState<number | null>(null);
+  const pickedCard = picked === null ? null : rw.cards[picked];
   return (
     <section className="ld-panel ld-room">
       <h3 className="ld-room-title">Victory</h3>
@@ -817,19 +820,40 @@ function RewardView({ run, act }: { run: Run; act: Act }) {
           </RelicCard>
         </>
       )}
-      <h4>{rw.cardTaken ? 'Card added to your deck' : 'Add a card to your deck'}</h4>
+      <h4>{rw.cardTaken ? 'Card added to your deck' : 'Pick a card to add to your deck'}</h4>
       <div className="ld-picks">
         {rw.cards.map((c, i) => (
           <div key={c.id} className="ld-pick">
-            <CardView card={c} onClick={rw.cardTaken ? undefined : () => act((r) => takeRewardCard(r, i))} />
+            <CardView card={c} selected={picked === i} onClick={rw.cardTaken ? undefined : () => setPicked(picked === i ? null : i)} />
             {c.mod && <p className="ld-note">{MODS[c.mod].text}</p>}
           </div>
         ))}
       </div>
       <div className="ld-row">
-        <button type="button" className={rw.cardTaken ? 'ld-btn ld-pri' : 'ld-btn'} onClick={() => act(backToMap)}>
-          {rw.cardTaken ? 'Continue' : 'Skip the card'}
-        </button>
+        {rw.cardTaken ? (
+          <button type="button" className="ld-btn ld-pri" onClick={() => act(backToMap)}>
+            Continue
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className="ld-btn ld-pri"
+              disabled={picked === null}
+              onClick={() =>
+                act((r) => {
+                  takeRewardCard(r, picked!);
+                  backToMap(r);
+                })
+              }
+            >
+              {picked === null ? 'Pick a card' : `Add the ${pickedCard!.r} of ${suitName(pickedCard!.s)} and continue`}
+            </button>
+            <button type="button" className="ld-btn" onClick={() => act(backToMap)}>
+              Skip the card
+            </button>
+          </>
+        )}
       </div>
     </section>
   );
