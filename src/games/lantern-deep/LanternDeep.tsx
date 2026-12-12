@@ -37,6 +37,7 @@ import {
 } from './engine';
 import { Icon, iconPath } from './icons';
 import { EnemySprite, PlayerSprite } from './sprites';
+import { faqs, steps } from './help';
 import '@fontsource-variable/cinzel';
 import './game.css';
 
@@ -63,6 +64,45 @@ export default function LanternDeep() {
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => saveRun(run), [run]);
+
+  // During a run the game fills the screen: the page hides its breadcrumb,
+  // How to play, questions and footer (see the page's styles).
+  const inRun = playing && !!run;
+  useEffect(() => {
+    document.documentElement.classList.toggle('ld-playing', inRun);
+    if (inRun) window.scrollTo({ top: 0 });
+    return () => document.documentElement.classList.remove('ld-playing');
+  }, [inRun]);
+
+  // Full screen: hides the site header too, and asks the browser for real
+  // full screen where it allows it (not on iPhone, where the CSS alone applies).
+  const [focus, setFocus] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('lantern-deep:focus') === '1');
+  useEffect(() => {
+    document.documentElement.classList.toggle('ld-focus', inRun && focus);
+    try {
+      localStorage.setItem('lantern-deep:focus', focus ? '1' : '0');
+    } catch {}
+    return () => document.documentElement.classList.remove('ld-focus');
+  }, [inRun, focus]);
+  useEffect(() => {
+    // Leaving browser full screen with Esc or a gesture leaves focus mode too.
+    const on = () => !document.fullscreenElement && setFocus((f) => (f && fsAsked.current ? false : f));
+    document.addEventListener('fullscreenchange', on);
+    return () => document.removeEventListener('fullscreenchange', on);
+  }, []);
+  const fsAsked = useRef(false);
+  function toggleFocus() {
+    const next = !focus;
+    setFocus(next);
+    const el = document.documentElement;
+    if (next && el.requestFullscreen && !document.fullscreenElement) {
+      fsAsked.current = true;
+      el.requestFullscreen().catch(() => (fsAsked.current = false));
+    } else if (!next && document.fullscreenElement) {
+      fsAsked.current = false;
+      document.exitFullscreen().catch(() => {});
+    }
+  }
 
   // Fade the relic row's right edge while more relics are scrolled out of view.
   const relicsRef = useRef<HTMLDivElement>(null);
@@ -98,7 +138,7 @@ export default function LanternDeep() {
         setStats(s);
         saveStats(s);
       }
-      topRef.current?.scrollIntoView({ block: 'start', behavior: reduceMotion() ? 'auto' : 'smooth' });
+      window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
     if (fx && fx.length) {
       const add = fx.map((f) => ({ ...f, key: floatKey.current++ }));
@@ -128,16 +168,13 @@ export default function LanternDeep() {
   }, [outOfPlays, run?.battle?.turn]);
 
   if (!playing || !run) {
-    return <Title run={run} stats={stats} onNew={startNew} onContinue={() => {
-          setPlaying(true);
-          requestAnimationFrame(() => topRef.current?.scrollIntoView({ block: 'start' }));
-        }} />;
+    return <Title run={run} stats={stats} onNew={startNew} onContinue={() => setPlaying(true)} />;
   }
 
   const relicShown = relicInfo ? relicById(relicInfo) : null;
 
   return (
-    <div className={`ld${run.screen === 'battle' ? ' ld-fit' : ''}`} ref={topRef}>
+    <div className={`ld ld-fit${run.screen === 'battle' || run.screen === 'map' ? ' ld-fill' : ''}`} ref={topRef}>
       <div className="ld-top">
         <div className="ld-stats">
           <span className="ld-stat" title="Health">
@@ -176,6 +213,9 @@ export default function LanternDeep() {
           <button type="button" className="ld-icon-btn ld-deck-btn" onClick={() => setShowDeck(true)} aria-label={`Your deck, ${run.deck.length} cards`}>
             <Icon name="deck" size={17} />
             <span className="mono">{run.deck.length}</span>
+          </button>
+          <button type="button" className="ld-icon-btn" onClick={toggleFocus} aria-pressed={focus} aria-label={focus ? 'Exit full screen' : 'Full screen'} title={focus ? 'Exit full screen' : 'Full screen'}>
+            <Icon name={focus ? 'shrink' : 'expand'} size={17} />
           </button>
           <button type="button" className="ld-icon-btn" onClick={() => setConfirmQuit(true)} aria-label="Menu">
             <Icon name="menu" size={18} />
@@ -265,6 +305,22 @@ export default function LanternDeep() {
       {confirmQuit && (
         <Modal title="Menu" onClose={() => setConfirmQuit(false)}>
           <p className="ld-muted">Your run is saved on this device. You can leave and pick it up later.</p>
+          <details className="ld-help">
+            <summary>How to play</summary>
+            <ol className="ld-help-steps">
+              {steps.map((st) => (
+                <li key={st.title}>
+                  <b>{st.title}.</b> {st.body}
+                </li>
+              ))}
+            </ol>
+            {faqs.map((f) => (
+              <details key={f.q} className="ld-help-q">
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
+          </details>
           <div className="ld-row">
             <button
               type="button"
@@ -701,7 +757,7 @@ function BattleView(props: {
 
         <section className="ld-score" aria-live="polite">
           <div className="ld-score-text">
-            <div className="ld-hand-name">{score ? score.name : 'Pick 1 to 5 cards'}</div>
+            <div className="ld-hand-name">{score ? score.name : 'Pick cards'}</div>
             <div className="ld-split">
               {score
                 ? [
@@ -711,7 +767,7 @@ function BattleView(props: {
                     score.gold > 0 && <span key="g">+{score.gold} gold</span>,
                     score.bleed > 0 && <span key="l">{score.bleed} bleed</span>,
                   ].filter(Boolean)
-                : `You hold ${size} cards`}
+                : `Up to 5 of your ${size}`}
             </div>
           </div>
           <div className="ld-calc mono">

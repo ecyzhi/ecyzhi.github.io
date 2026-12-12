@@ -916,12 +916,70 @@ button.ld-intent {
 }
 
 /* ---------- the fight fills one screen ---------- */
-/* Under the sticky header (scroll-padding-top: 80px). If the content can't
-   fit (a phone in landscape), the page scrolls instead of squashing it. */
+/* During a run the game fills the screen under the 64px sticky header (the
+   page drops its other content and keeps 8px above and below). The fight and
+   the map stretch to fill it; if their content can't fit (a phone in
+   landscape) the page scrolls instead of squashing it. */
 .ld.ld-fit {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  min-height: calc(100dvh - 88px);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: calc(100dvh - 65px - 16px);
+}
+.ld-fit:not(.ld-fill) {
+  align-content: start;
+}
+.ld-fill .ld-map-panel {
+  display: grid;
+  grid-template-rows: auto minmax(220px, 1fr) auto;
+  min-height: 0;
+  padding: 12px 14px;
+}
+.ld-fill .ld-map {
+  contain: size;
+  max-height: none;
+  margin-top: 8px;
+}
+.ld-fill .ld-map-head h3 {
+  font-size: 19px;
+}
+.ld-fill .ld-legend {
+  margin-top: 8px;
+  gap: 4px 12px;
+  font-size: 12px;
+}
+.ld-help {
+  margin-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.ld-help > summary,
+.ld-help-q > summary {
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 600;
+}
+.ld-help-steps {
+  margin: 0 0 8px;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.ld-help-steps b {
+  color: var(--text);
+}
+.ld-help-q {
+  border-top: 1px solid var(--line-soft);
+  font-size: 14px;
+}
+.ld-help-q > summary {
+  font-weight: 500;
+  padding: 10px 0;
+}
+.ld-help-q p {
+  margin: 0 0 10px;
+  color: var(--muted);
 }
 .ld-fit .ld-top {
   margin-bottom: 8px;
@@ -1320,9 +1378,6 @@ button.ld-intent {
 .ld-chip.ld-long {
   font-size: 12px;
 }
-.ld.ld-fit {
-  grid-template-columns: minmax(0, 1fr);
-}
 .ld-stats,
 .ld-stat svg {
   flex: none;
@@ -1360,4 +1415,19 @@ button.ld-intent {
   .ld-max {
     display: none;
   }
+}
+@media (max-height: 600px) and (orientation: portrait) {
+  .ld-fight-main {
+    grid-template-rows: minmax(140px, 1fr) auto auto auto;
+  }
+}
+/* full screen: the site header is hidden too */
+:root.ld-focus .ld.ld-fit {
+  min-height: calc(100dvh - 16px);
+}
+:root.ld-focus .ld-toast {
+  top: 12px;
+}
+:root.ld-focus .ld.ld-fit {
+  padding-top: env(safe-area-inset-top);
 }
