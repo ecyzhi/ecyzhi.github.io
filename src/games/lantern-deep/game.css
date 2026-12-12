@@ -759,8 +759,7 @@ button.ld-card:hover {
   text-align: right;
 }
 .ld-break {
-  grid-column: 1 / -1;
-  margin: 0;
+  margin: 10px 0 0;
   padding-top: 10px;
   border-top: 1px solid var(--line);
   display: grid;

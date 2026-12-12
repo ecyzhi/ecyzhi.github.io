@@ -592,7 +592,6 @@ function BattleView(props: {
           <span className="ld-chip">{score?.base ?? 0}</span>×<span className="ld-chip ld-mult">{score ? fmtMult(score) : 0}</span>
           <span className="ld-total">{score?.total ?? 0}</span>
         </div>
-        {score && <Breakdown s={score} />}
       </section>
 
       <div className="ld-hand" style={{ ['--n' as string]: Math.max(hand.length, 8) }}>
@@ -641,6 +640,7 @@ function BattleView(props: {
             </tbody>
           </table>
           <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier.</p>
+          {score ? <Breakdown s={score} /> : <p className="ld-note">Select cards to see how their score adds up.</p>}
         </details>
         <div className="ld-panel">
           <h3>Suits</h3>
