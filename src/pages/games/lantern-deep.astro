@@ -74,7 +74,7 @@ import { faqs, steps } from '../../games/lantern-deep/help';
   /* Full screen has no header, so the game needs its own gap from the top corners. */
   :global(html.ld-focus) .page {
     --ld-hdr: 0px;
-    --ld-pt: max(16px, env(safe-area-inset-top));
+    --ld-pt: max(28px, calc(env(safe-area-inset-top) + 12px));
     --ld-pb: max(16px, env(safe-area-inset-bottom));
     padding-left: max(14px, env(safe-area-inset-left));
     padding-right: max(14px, env(safe-area-inset-right));
