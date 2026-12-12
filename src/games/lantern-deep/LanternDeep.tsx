@@ -425,7 +425,21 @@ function IntentView({ m, str }: { m: Intent; str: number }) {
   return <>{parts}</>;
 }
 
+/** What a status does, for the info cards. */
+const STATUS_TEXT: Record<string, string> = {
+  block: 'Soaks up incoming damage. Yours lasts until your next turn; an enemy’s lasts until its next move.',
+  strength: 'Adds this much damage to every hit, for the rest of the fight. It stacks.',
+  bleed: 'Takes this much damage at the start of its turn, then bleed drops by 1.',
+  weak: 'Your hands score ×0.75 for this many more turns.',
+  dim: 'Your lantern is dim: you hold 1 fewer card next turn.',
+};
+
 function describeIntent(m: Intent, str: number) {
+  const t = describeMove(m, str);
+  return `Next: ${t.charAt(0).toLowerCase()}${t.slice(1)}.`;
+}
+
+function describeMove(m: Intent, str: number) {
   const out: string[] = [];
   if (m.atk) out.push(`attack for ${m.atk + str}${(m.hits ?? 1) > 1 ? ` ${m.hits} times` : ''}`);
   if (m.blk) out.push(`gain ${m.blk} block`);
@@ -433,7 +447,75 @@ function describeIntent(m: Intent, str: number) {
   if (m.heal) out.push(`heal ${m.heal}`);
   if (m.weak) out.push(`make you weak for ${m.weak} turns (score ×0.75)`);
   if (m.dim) out.push('dim your lantern (draw 1 fewer card)');
-  return `Next: ${out.join(', ')}.`;
+  const text = out.join(', ');
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+function StatusList({ items }: { items: { key: string; label: string; value: string | number; cls: string; icon: string }[] }) {
+  if (!items.length) return <p className="ld-muted">No effects right now.</p>;
+  return (
+    <ul className="ld-status-list">
+      {items.map((it) => (
+        <li key={it.key}>
+          <span className={`ld-status-tag ${it.cls}`}>
+            <Icon name={it.icon} size={15} />
+            {it.label} {it.value}
+          </span>
+          <span className="ld-muted">{STATUS_TEXT[it.key]}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function EnemyInfo({ run }: { run: Run }) {
+  const e = run.battle!.enemy;
+  const def = enemyById(e.id);
+  const next = e.step % def.moves.length;
+  const effects = [
+    e.blk > 0 && { key: 'block', label: 'Block', value: e.blk, cls: 'blk', icon: 'blk' },
+    e.str > 0 && { key: 'strength', label: 'Strength', value: e.str, cls: 'buf', icon: 'str' },
+    e.bleed > 0 && { key: 'bleed', label: 'Bleed', value: e.bleed, cls: 'hit', icon: 'bleed' },
+  ].filter(Boolean) as Parameters<typeof StatusList>[0]['items'];
+  return (
+    <>
+      <p className="ld-muted">{def.text.replace(/^(Elite|Boss)\. /, '')}</p>
+      <h4 className="ld-info-h">Effects</h4>
+      <StatusList items={effects} />
+      <h4 className="ld-info-h">Moves, in order</h4>
+      <ol className="ld-moves">
+        {def.moves.map((m, i) => (
+          <li key={i} className={i === next ? 'next' : ''}>
+            <span className="ld-move-badge">
+              <IntentView m={m} str={e.str} />
+            </span>
+            <span>
+              {describeMove(m, e.str)}.{i === next && <b className="ld-next-tag"> Next</b>}
+            </span>
+          </li>
+        ))}
+      </ol>
+      <p className="ld-note">After the last move it starts again from the top. Attack numbers include its current strength.</p>
+    </>
+  );
+}
+
+function PlayerInfo({ run }: { run: Run }) {
+  const b = run.battle!;
+  const effects = [
+    b.blk > 0 && { key: 'block', label: 'Block', value: b.blk, cls: 'blk', icon: 'blk' },
+    b.weak > 0 && { key: 'weak', label: 'Weak', value: b.weak, cls: 'deb', icon: 'weak' },
+    b.dim > 0 && { key: 'dim', label: 'Dim', value: '', cls: 'deb', icon: 'dim' },
+  ].filter(Boolean) as Parameters<typeof StatusList>[0]['items'];
+  return (
+    <>
+      <p className="ld-muted">
+        {run.hp} of {run.max} HP. You hold {handSize(run)} cards and get {b.plays} plays and {b.discs} discards left this turn.
+      </p>
+      <h4 className="ld-info-h">Effects</h4>
+      <StatusList items={effects} />
+    </>
+  );
 }
 
 function Floats({ list, target }: { list: Float[]; target: Fx['target'] }) {
@@ -481,6 +563,7 @@ function BattleView(props: {
   const busy = b.plays === 0;
   const prevHp = useRef({ p: run.hp, e: e.hp });
   const [shake, setShake] = useState<'p' | 'e' | null>(null);
+  const [info, setInfo] = useState<'enemy' | 'player' | null>(null);
   useEffect(() => {
     if (e.hp < prevHp.current.e) setShake('e');
     else if (run.hp < prevHp.current.p) setShake('p');
@@ -511,12 +594,14 @@ function BattleView(props: {
     <>
       <section className="ld-stage">
         <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
-          <div className="ld-sprite">
-            <PlayerSprite />
-          </div>
-          <div className="ld-name">The Lantern Bearer</div>
+          <button type="button" className="ld-ent-btn" onClick={() => setInfo('player')} aria-label="The Lantern Bearer: show your effects">
+            <span className="ld-sprite">
+              <PlayerSprite />
+            </span>
+            <span className="ld-name">The Lantern Bearer</span>
+          </button>
           <Bar hp={run.hp} max={run.max} />
-          <div className="ld-ent-stats mono">
+          <button type="button" className="ld-ent-stats mono" onClick={() => setInfo('player')} aria-label="Show your effects">
             <span>
               {run.hp}/{run.max}
             </span>
@@ -537,19 +622,21 @@ function BattleView(props: {
                 <Icon name="dim" size={14} />
               </span>
             )}
-          </div>
+          </button>
           <Floats list={floats} target="player" />
         </div>
         <div className={`ld-ent${shake === 'e' ? ' shake' : ''}`}>
-          <div className="ld-intent" title={describeIntent(intent, e.str)} aria-label={describeIntent(intent, e.str)}>
+          <button type="button" className="ld-intent" onClick={() => setInfo('enemy')} title={describeIntent(intent, e.str)} aria-label={`${describeIntent(intent, e.str)} Show all its moves.`}>
             <IntentView m={intent} str={e.str} />
-          </div>
-          <div className="ld-sprite">
-            <EnemySprite id={e.id} name={def.name} />
-          </div>
-          <div className="ld-name">{def.name}</div>
+          </button>
+          <button type="button" className="ld-ent-btn" onClick={() => setInfo('enemy')} aria-label={`${def.name}: show its moves and effects`}>
+            <span className="ld-sprite">
+              <EnemySprite id={e.id} name={def.name} />
+            </span>
+            <span className="ld-name">{def.name}</span>
+          </button>
           <Bar hp={e.hp} max={e.max} />
-          <div className="ld-ent-stats mono">
+          <button type="button" className="ld-ent-stats mono" onClick={() => setInfo('enemy')} aria-label="Show the enemy's effects">
             <span>
               {e.hp}/{e.max}
             </span>
@@ -571,11 +658,18 @@ function BattleView(props: {
                 {e.bleed}
               </span>
             )}
-          </div>
+          </button>
           <Floats list={floats} target="enemy" />
         </div>
       </section>
-      <p className="ld-intent-text">{describeIntent(intent, e.str)}</p>
+      <p className="ld-intent-text">
+        {describeIntent(intent, e.str)} <span className="ld-faint">Tap a fighter for details.</span>
+      </p>
+      {info && (
+        <Modal title={info === 'enemy' ? def.name : 'The Lantern Bearer'} onClose={() => setInfo(null)}>
+          {info === 'enemy' ? <EnemyInfo run={run} /> : <PlayerInfo run={run} />}
+        </Modal>
+      )}
 
       <section className="ld-score" aria-live="polite">
         <div>

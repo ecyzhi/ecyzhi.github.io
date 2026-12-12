@@ -986,3 +986,84 @@
   margin-bottom: 12px;
   font-size: 14px;
 }
+
+/* tappable fighters and their info cards */
+.ld-ent-btn,
+.ld-ent-stats {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+}
+.ld-ent-stats {
+  flex-direction: row;
+  font-family: var(--font-mono);
+  min-height: 24px;
+}
+button.ld-intent {
+  color: var(--text);
+}
+.ld-faint {
+  color: var(--faint);
+}
+.ld-info-h {
+  margin: 16px 0 8px;
+  font-size: 14px;
+}
+.ld-status-list,
+.ld-moves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  font-size: 14px;
+}
+.ld-status-list li {
+  display: grid;
+  gap: 2px;
+}
+.ld-status-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 700;
+}
+.ld-moves li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.ld-moves li.next {
+  border-color: var(--accent);
+}
+.ld-move-badge {
+  display: inline-flex;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--surface-2);
+  white-space: nowrap;
+}
+.ld-move-badge span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-weight: 700;
+}
+.ld-next-tag {
+  color: var(--accent);
+}
