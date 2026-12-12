@@ -68,6 +68,8 @@ export interface Reward {
   cardTaken: boolean;
   relic: string | null;
   relicTaken: boolean;
+  /** Endless: the Hollow King fell, so leaving goes down into the next dungeon. */
+  nextDepth?: boolean;
 }
 
 export interface ShopItem {
@@ -83,6 +85,9 @@ export interface Shop {
   removeUsed: boolean;
   healPrice: number;
   healUsed: boolean;
+  /** Endless only: raise max HP by HP_UP (heals the same amount). */
+  hpUpPrice?: number;
+  hpUpUsed?: boolean;
 }
 
 export type Screen = 'map' | 'battle' | 'reward' | 'shop' | 'camp' | 'event' | 'treasure' | 'over' | 'won';
@@ -109,6 +114,10 @@ export interface Run {
   log: string[];
   fights: number;
   best: number;
+  /** Endless mode: after the Hollow King a new, harder dungeon begins. */
+  mode?: 'story' | 'endless';
+  /** Endless mode: how many dungeons have been cleared (0 on the first). */
+  depth?: number;
 }
 
 export const FLOORS = 12;
@@ -139,7 +148,12 @@ function shuffle<T>(run: Run, a: T[]): T[] {
 
 export const has = (run: Run, relic: string) => run.relics.includes(relic);
 
-export function newRun(seed = Date.now()): Run {
+export const isEndless = (run: Run) => run.mode === 'endless';
+export const depthOf = (run: Run) => run.depth ?? 0;
+/** Floors gone down across every dungeon of an endless run (the floor in story mode). */
+export const totalFloor = (run: Run) => depthOf(run) * FLOORS + floorOf(run);
+
+export function newRun(seed = Date.now(), mode: 'story' | 'endless' = 'story'): Run {
   const run: Run = {
     v: 1,
     rng: seed | 0,
@@ -155,6 +169,8 @@ export function newRun(seed = Date.now()): Run {
     log: [],
     fights: 0,
     best: 0,
+    mode,
+    depth: 0,
   };
   for (const s of ['blade', 'shield', 'herb', 'rune'] as Suit[])
     for (let r = 1; r <= 10; r++) run.deck.push({ id: run.nextId++, s, r, bonus: 0 });
@@ -234,7 +250,7 @@ export function enterNode(run: Run, id: number) {
   if (!reachable(run).includes(id)) return;
   run.path.push(id);
   const node = run.map[id];
-  run.best = Math.max(run.best, node.floor);
+  run.best = Math.max(run.best, depthOf(run) * FLOORS + node.floor);
   run.reward = run.shop = run.event = run.treasure = run.camp = undefined;
   switch (node.type) {
     case 'fight': {
@@ -273,13 +289,19 @@ export const handSize = (run: Run) => HAND_SIZE + (has(run, 'lantern-oil') ? 1 :
 const playsPerTurn = (run: Run) => 2 + (has(run, 'war-drum') ? 1 : 0);
 const discsPerTurn = (run: Run) => 2 + (has(run, 'old-map') ? 1 : 0);
 
+/** Endless scaling per dungeon cleared: enemy HP ×ENDLESS_HP each time, and +strength (added to every hit). */
+export const ENDLESS = { hp: 2.2, str: 10 };
+
 function startBattle(run: Run, enemyId: string) {
   const def = enemyById(enemyId);
   const floor = floorOf(run);
-  const scale = def.tier === 'boss' ? 1 : 1 + 0.1 * (floor - 1);
+  const d = depthOf(run);
+  // Endless: each dungeon cleared makes every enemy tougher and hit harder.
+  const scale = (def.tier === 'boss' ? 1 : 1 + 0.1 * (floor - 1)) * ENDLESS.hp ** d;
   const hp = Math.round(def.hp * scale);
+  const str = (def.tier === 'boss' ? 0 : Math.floor((floor - 1) / 4)) + ENDLESS.str * d;
   run.battle = {
-    enemy: { id: def.id, hp, max: hp, blk: 0, str: def.tier === 'boss' ? 0 : Math.floor((floor - 1) / 4), bleed: 0, step: 0 },
+    enemy: { id: def.id, hp, max: hp, blk: 0, str, bleed: 0, step: 0 },
     draw: shuffle(run, run.deck.map((c) => ({ ...c }))),
     disc: [],
     hand: [],
@@ -566,18 +588,19 @@ function winBattle(run: Run) {
   const def = enemyById(b.enemy.id);
   run.fights++;
   log(run, `${def.name} is defeated.`);
-  if (b.boss) {
+  if (b.boss && !isEndless(run)) {
     run.screen = 'won';
     return;
   }
-  const gold = (b.elite ? 40 : 18) + randInt(run, 10) + (has(run, 'lucky-coin') ? 8 : 0);
+  const gold = Math.round(((b.boss ? 90 : b.elite ? 40 : 18) + randInt(run, 10)) * (1 + 0.25 * depthOf(run))) + (has(run, 'lucky-coin') ? 8 : 0);
   run.gold += gold;
   run.reward = {
     gold,
-    cards: [0, 1, 2].map(() => randomCard(run, b.elite ? 0.8 : 0.45)),
+    cards: [0, 1, 2].map(() => randomCard(run, b.boss || b.elite ? 0.8 : 0.45)),
     cardTaken: false,
-    relic: b.elite ? randomRelic(run, rand(run) < 0.25 ? 'rare' : 'uncommon') : null,
+    relic: b.boss ? randomRelic(run, 'rare') : b.elite ? randomRelic(run, rand(run) < 0.25 ? 'rare' : 'uncommon') : null,
     relicTaken: false,
+    nextDepth: b.boss || undefined,
   };
   run.screen = 'reward';
 }
@@ -630,7 +653,9 @@ function makeShop(run: Run): Shop {
       items.push({ kind: 'relic', relic, price: price(run, base + randInt(run, 20)), sold: false });
     }
   }
-  return { items, removePrice: price(run, 60), removeUsed: false, healPrice: price(run, 40), healUsed: false };
+  const shop: Shop = { items, removePrice: price(run, 60), removeUsed: false, healPrice: price(run, 40), healUsed: false };
+  if (isEndless(run)) shop.hpUpPrice = price(run, 75 + 25 * depthOf(run));
+  return shop;
 }
 
 export function buy(run: Run, i: number) {
@@ -662,6 +687,17 @@ export function shopHeal(run: Run) {
   run.hp = Math.min(run.max, run.hp + 20);
 }
 
+export const HP_UP = 10;
+
+export function shopHpUp(run: Run) {
+  const s = run.shop!;
+  if (!s.hpUpPrice || s.hpUpUsed || run.gold < s.hpUpPrice) return;
+  run.gold -= s.hpUpPrice;
+  s.hpUpUsed = true;
+  run.max += HP_UP;
+  run.hp += HP_UP;
+}
+
 export const restAmount = (run: Run) => Math.round(run.max * 0.3);
 
 export function rest(run: Run) {
@@ -679,6 +715,15 @@ export function sharpen(run: Run, id: number) {
 
 export function backToMap(run: Run) {
   run.battle = undefined;
+  if (run.reward?.nextDepth) {
+    // Endless: a fresh dungeon, one level harder. Catch your breath first.
+    run.depth = depthOf(run) + 1;
+    run.map = makeMap(run);
+    run.path = [];
+    run.hp = Math.min(run.max, run.hp + Math.round(run.max * 0.3));
+    run.reward = undefined;
+    log(run, `You descend to depth ${run.depth + 1}. The dark grows thicker.`);
+  }
   run.screen = 'map';
 }
 
@@ -831,6 +876,8 @@ export interface Stats {
   runs: number;
   wins: number;
   bestFloor: number;
+  /** Endless mode: most floors gone down in one run, across dungeons. */
+  bestEndless?: number;
 }
 
 export function loadRun(): Run | null {
