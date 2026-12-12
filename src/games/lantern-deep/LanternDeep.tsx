@@ -787,7 +787,7 @@ function BattleView(props: {
           </button>
         </section>
 
-        <div className="ld-hand" style={{ ['--n' as string]: Math.max(size, hand.length) }}>
+        <div className="ld-hand" style={{ ['--n' as string]: Math.max(size, hand.length), ['--half' as string]: Math.ceil(Math.max(size, hand.length) / 2) }}>
           {hand.map((c) => (
             <CardView key={c.id} card={c} selected={sel.includes(c.id)} scoring={scoring.has(c.id)} onClick={() => toggle(c.id)} />
           ))}

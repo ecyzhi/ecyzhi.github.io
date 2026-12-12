@@ -1253,8 +1253,10 @@ button.ld-intent {
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .ld-hand {
-    width: min(100%, 600px);
-    justify-self: center;
+    gap: 10px;
+  }
+  .ld-hand .ld-sn {
+    display: block;
   }
   .ld-fight-main {
     grid-template-rows: minmax(150px, 1fr) auto auto auto;
@@ -1445,5 +1447,39 @@ button.ld-intent {
   }
   :root.ld-locked .ld-fill .ld-map-panel {
     grid-template-rows: auto minmax(0, 1fr) auto;
+  }
+}
+/* Portrait: the hand splits into two rows so the cards get room to breathe.
+   Landscape keeps one row. */
+@media (orientation: portrait) {
+  /* Cards are capped by the screen height too, so the stage keeps its room. */
+  .ld-hand {
+    grid-template-columns: repeat(var(--half), minmax(0, min(78px, 10.5dvh)));
+    justify-content: center;
+    gap: 12px 12px;
+    padding-top: 8px;
+  }
+  .ld-hand .ld-card,
+  .ld-hand .ld-slot {
+    aspect-ratio: 4 / 5;
+  }
+  .ld-hand .ld-card[aria-pressed='true'] {
+    transform: translateY(-6px);
+  }
+  .ld-rank {
+    font-size: clamp(18px, 6vw, 26px);
+  }
+  .ld-hand .ld-card svg {
+    width: 34%;
+  }
+  .ld-cr {
+    font-size: 11px;
+  }
+  .ld-hand[style*='--n: 9'] .ld-cr,
+  .ld-hand[style*='--n: 1'] .ld-cr {
+    display: block;
+  }
+  .ld-slot.dim {
+    font-size: 10px;
   }
 }
