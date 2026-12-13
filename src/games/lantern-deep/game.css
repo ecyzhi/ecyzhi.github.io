@@ -1489,3 +1489,4 @@ button.ld-intent {
   filter: grayscale(0.7);
   box-shadow: none;
 }
+.ld-result + .ld-relic-card { margin-top: 10px; }

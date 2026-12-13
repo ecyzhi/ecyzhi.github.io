@@ -108,7 +108,7 @@ export interface Run {
   battle?: Battle;
   reward?: Reward;
   shop?: Shop;
-  event?: { id: string; result?: string };
+  event?: { id: string; result?: string; /** Relic the event gave, shown as a card. */ relic?: string };
   treasure?: { relic: string | null; taken: boolean };
   camp?: { done: string | null };
   log: string[];
@@ -757,7 +757,8 @@ export const EVENTS: EventDef[] = [
           const id = randomRelic(r, rand(r) < 0.5 ? 'common' : 'uncommon');
           if (!id) return 'The well stays silent.';
           takeRelic(r, id);
-          return `A relic floats up: ${RELICS.find((x) => x.id === id)!.name}.`;
+          if (r.event) r.event.relic = id;
+          return 'A relic floats up:';
         },
       },
       { label: 'Walk on', run: () => 'You leave the well behind.' },

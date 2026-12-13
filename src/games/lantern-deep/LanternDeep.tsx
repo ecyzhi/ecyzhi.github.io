@@ -1363,7 +1363,8 @@ function EventView({ run, act }: { run: Run; act: Act }) {
       ) : (
         <>
           <p className="ld-result">{ev.result}</p>
-          <div className="ld-row">
+          {ev.relic && <RelicCard id={ev.relic} />}
+          <div className="ld-row ld-gap">
             <button type="button" className="ld-btn ld-pri" onClick={() => act(backToMap)}>
               Continue
             </button>
