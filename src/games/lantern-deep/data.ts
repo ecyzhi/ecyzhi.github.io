@@ -5,10 +5,10 @@ export type Suit = 'blade' | 'shield' | 'herb' | 'rune';
 export type Mod = 'ember' | 'glass' | 'echo' | 'gilded' | 'iron' | 'thorn' | 'moon' | 'wild';
 
 export const SUITS: { id: Suit; name: string; text: string }[] = [
-  { id: 'blade', name: 'Blade', text: 'Its share of the score is damage.' },
+  { id: 'blade', name: 'Blade', text: 'Deals damage and adds +1 multiplier.' },
   { id: 'shield', name: 'Shield', text: 'Its share of the score becomes block.' },
   { id: 'herb', name: 'Herb', text: 'Deals damage and heals 2 HP.' },
-  { id: 'rune', name: 'Rune', text: 'Deals damage and adds +1 multiplier.' },
+  { id: 'rune', name: 'Rune', text: 'A spell: its share of the damage ignores enemy block.' },
 ];
 
 export type HandName =
@@ -38,7 +38,7 @@ export const HANDS: [HandName, number, number][] = [
 export const MODS: Record<Mod, { name: string; text: string }> = {
   ember: { name: 'Ember', text: '+6 to the score base when it scores.' },
   glass: { name: 'Glass', text: 'Doubles the multiplier when it scores. 1 in 4 chance to shatter.' },
-  echo: { name: 'Echo', text: 'Scores twice.' },
+  echo: { name: 'Echo', text: 'Counts twice in the score: its rank and suit bonus are added twice.' },
   gilded: { name: 'Gilded', text: '+3 gold when it scores.' },
   iron: { name: 'Iron', text: '+5 block at the end of your turn if it is still in your hand.' },
   thorn: { name: 'Thorn', text: 'Gives the enemy 3 bleed when it scores.' },
@@ -65,7 +65,7 @@ export const RELICS: RelicDef[] = [
   { id: 'straight-arrow', name: 'Straight Arrow', text: '+12 to the base on a Straight.', rarity: 'common', icon: 'arrow' },
   { id: 'twin-fangs', name: 'Twin Fangs', text: '+4 multiplier on Two pair.', rarity: 'common', icon: 'fang' },
   { id: 'triple-crown', name: 'Triple Crown', text: '+3 multiplier on Three of a kind and Four of a kind.', rarity: 'uncommon', icon: 'crown' },
-  { id: 'rune-lens', name: 'Rune Lens', text: 'Rune cards add +2 multiplier instead of +1.', rarity: 'uncommon', icon: 'eye' },
+  { id: 'rune-lens', name: 'Keen Edge', text: 'Blade cards add +2 multiplier instead of +1.', rarity: 'uncommon', icon: 'blade' },
   { id: 'old-map', name: 'Old Map', text: '+1 discard each turn.', rarity: 'uncommon', icon: 'map' },
   { id: 'colour-banner', name: 'Colour Banner', text: 'Flushes score ×1.5.', rarity: 'uncommon', icon: 'flag' },
   { id: 'glow-moss', name: 'Glow Moss', text: 'High card scores ×3.', rarity: 'uncommon', icon: 'moss' },

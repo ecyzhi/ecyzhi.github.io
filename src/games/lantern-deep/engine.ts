@@ -108,7 +108,7 @@ export interface Run {
   battle?: Battle;
   reward?: Reward;
   shop?: Shop;
-  event?: { id: string; result?: string };
+  event?: { id: string; result?: string; /** Relic the event gave, shown as a card. */ relic?: string };
   treasure?: { relic: string | null; taken: boolean };
   camp?: { done: string | null };
   log: string[];
@@ -367,6 +367,9 @@ export interface Score {
   /** How many scoring cards there were, and how many were Shields and Herbs. */
   cards: number;
   shields: number;
+  /** Part of dmg from Rune cards, which ignores enemy block. */
+  pierce: number;
+  runes: number;
   herbs: number;
   baseParts: Part[];
   multParts: Part[];
@@ -414,7 +417,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   let gold = 0;
   let bleed = 0;
   let draw = 0;
-  let runes = 0;
+  let blades = 0;
   const add = (list: Part[], v: number, label: string) => {
     const same = list.find((x) => x.label === label && label !== '');
     if (same) same.v += v;
@@ -426,7 +429,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
       baseParts.push({ v: c.r, label: '' });
       if (c.bonus) add(baseParts, c.bonus, 'Sharpened');
       if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Ember Charm');
-      if (c.s === 'rune') runes++;
+      if (c.s === 'blade') blades++;
       if (c.s === 'herb') heal += has(run, 'herb-pouch') ? 4 : 2;
       if (c.mod === 'ember') add(baseParts, 6, 'Ember');
       if (c.mod === 'glass') timesParts.push({ v: 2, label: 'Glass' });
@@ -435,7 +438,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
       if (c.mod === 'moon') draw += 1;
     }
   }
-  if (runes) multParts.push({ v: runes * (has(run, 'rune-lens') ? 2 : 1), label: runes > 1 ? `${runes} Runes` : 'Rune' });
+  if (blades) multParts.push({ v: blades * (has(run, 'rune-lens') ? 2 : 1), label: blades > 1 ? `${blades} Blades` : 'Blade' });
   const n = ev.name;
   if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Whetstone' });
   if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Fangs' });
@@ -452,7 +455,10 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   const total = Math.floor(base * mult * times);
   const shields = ev.scoring.filter((c) => c.s === 'shield').length;
   const block = Math.round((total * shields) / ev.scoring.length);
-  return { name: n, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
+  // Rune shares are spells: that part of the damage ignores enemy block.
+  const runes = ev.scoring.filter((c) => c.s === 'rune').length;
+  const pierce = Math.round((total * runes) / ev.scoring.length);
+  return { name: n, pierce, runes, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
 }
 
 export interface Fx {
@@ -461,11 +467,12 @@ export interface Fx {
   kind: 'dmg' | 'blk' | 'heal' | 'info';
 }
 
-function hitEnemy(run: Run, amount: number, fx: Fx[]) {
+/** `pierce` is extra damage that skips block (Rune shares). */
+function hitEnemy(run: Run, amount: number, fx: Fx[], pierce = 0) {
   const e = run.battle!.enemy;
   const absorbed = Math.min(e.blk, amount);
   e.blk -= absorbed;
-  const d = amount - absorbed;
+  const d = amount - absorbed + pierce;
   e.hp = Math.max(0, e.hp - d);
   if (d) fx.push({ target: 'enemy', text: `-${d}`, kind: 'dmg' });
   else if (absorbed) fx.push({ target: 'enemy', text: 'blocked', kind: 'info' });
@@ -481,7 +488,7 @@ export function playHand(run: Run, ids: number[]): Fx[] {
   b.plays--;
   b.playedThisTurn++;
   b.playedThisFight++;
-  hitEnemy(run, sc.dmg, fx);
+  hitEnemy(run, sc.dmg - sc.pierce, fx, sc.pierce);
   if (sc.block) (b.blk += sc.block), fx.push({ target: 'player', text: `+${sc.block} block`, kind: 'blk' });
   if (sc.heal) {
     const h = Math.min(run.max - run.hp, sc.heal);
@@ -750,7 +757,8 @@ export const EVENTS: EventDef[] = [
           const id = randomRelic(r, rand(r) < 0.5 ? 'common' : 'uncommon');
           if (!id) return 'The well stays silent.';
           takeRelic(r, id);
-          return `A relic floats up: ${RELICS.find((x) => x.id === id)!.name}.`;
+          if (r.event) r.event.relic = id;
+          return 'A relic floats up:';
         },
       },
       { label: 'Walk on', run: () => 'You leave the well behind.' },
