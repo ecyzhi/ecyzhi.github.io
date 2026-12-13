@@ -58,7 +58,7 @@ export default function LanternDeep() {
   const [playing, setPlaying] = useState(false);
   const [sel, setSel] = useState<number[]>([]);
   const [floats, setFloats] = useState<Float[]>([]);
-  const [relicInfo, setRelicInfo] = useState<string | null>(null);
+  const [deckTab, setDeckTab] = useState<'cards' | 'relics'>('cards');
   const [showDeck, setShowDeck] = useState(false);
   const [picker, setPicker] = useState<Picker>(null);
   const [confirmQuit, setConfirmQuit] = useState(false);
@@ -117,24 +117,7 @@ export default function LanternDeep() {
     }
   }
 
-  // Fade the relic row's right edge while more relics are scrolled out of view.
-  const relicsRef = useRef<HTMLDivElement>(null);
-  const checkRelics = () => {
-    const el = relicsRef.current;
-    if (el) el.classList.toggle('ld-more', el.scrollLeft + el.clientWidth < el.scrollWidth - 2);
-  };
-  useEffect(() => {
-    checkRelics();
-    window.addEventListener('resize', checkRelics);
-    return () => window.removeEventListener('resize', checkRelics);
-  });
 
-  // A tapped relic's description shows for a few seconds, then hides.
-  useEffect(() => {
-    if (!relicInfo) return;
-    const t = setTimeout(() => setRelicInfo(null), 4000);
-    return () => clearTimeout(t);
-  }, [relicInfo]);
 
   /** Apply a rule from engine.ts to a copy of the run. */
   function act(fn: (r: Run) => Fx[] | void) {
@@ -186,7 +169,6 @@ export default function LanternDeep() {
     return <Title run={run} stats={stats} onNew={() => startNew('story')} onEndless={() => startNew('endless')} onContinue={() => setPlaying(true)} />;
   }
 
-  const relicShown = relicInfo ? relicById(relicInfo) : null;
   // In a fight: how many cards are left to draw, and which deck cards are out of the draw pile.
   const pile =
     run.screen === 'battle' && run.battle
@@ -219,48 +201,24 @@ export default function LanternDeep() {
             <span className="ld-max">/{FLOORS}</span>
           </span>
         </div>
-        <div className="ld-relics" aria-label="Relics" ref={relicsRef} onScroll={checkRelics}>
-          {run.relics.map((id) => {
-            const r = relicById(id);
-            return (
-              <button
-                type="button"
-                key={id}
-                className="ld-icon-btn ld-relic"
-                aria-pressed={relicInfo === id}
-                aria-label={`${r.name}: ${r.text}`}
-                title={`${r.name}: ${r.text}`}
-                onClick={() => setRelicInfo(relicInfo === id ? null : id)}
-              >
-                <Icon name={r.icon} size={17} />
-              </button>
-            );
-          })}
-        </div>
         <div className="ld-top-actions">
           <button
             type="button"
             className="ld-icon-btn ld-deck-btn"
-            onClick={() => setShowDeck(true)}
+            onClick={() => {
+              setDeckTab('cards');
+              setShowDeck(true);
+            }}
             aria-label={pile ? `Your deck: ${pile.left} of ${run.deck.length} cards left to draw` : `Your deck, ${run.deck.length} cards`}
           >
             <Icon name="deck" size={17} />
             <span className="mono">{pile ? `${pile.left}/${run.deck.length}` : run.deck.length}</span>
-          </button>
-          <button type="button" className="ld-icon-btn" onClick={toggleFocus} aria-pressed={focus} aria-label={focus ? 'Exit full screen' : 'Full screen'} title={focus ? 'Exit full screen' : 'Full screen'}>
-            <Icon name={focus ? 'shrink' : 'expand'} size={17} />
           </button>
           <button type="button" className="ld-icon-btn" onClick={() => setConfirmQuit(true)} aria-label="Menu">
             <Icon name="menu" size={18} />
           </button>
         </div>
       </div>
-      {relicShown && (
-        <div className="ld-toast" role="status" onClick={() => setRelicInfo(null)}>
-          <b>{relicShown.name}</b>
-          {relicShown.text}
-        </div>
-      )}
 
       {run.screen === 'map' && <MapView run={run} onEnter={(id) => act((r) => enterNode(r, id))} />}
       {run.screen === 'battle' && (
@@ -320,8 +278,28 @@ export default function LanternDeep() {
 
       {showDeck && (
         <Modal title={pile ? `Your deck · ${pile.left} of ${run.deck.length} left to draw` : `Your deck · ${run.deck.length} cards`} onClose={() => setShowDeck(false)}>
-          {pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
-          <DeckGrid cards={run.deck} drawn={pile?.drawn} />
+          <div className="ld-tabs" role="tablist">
+            <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'cards'} onClick={() => setDeckTab('cards')}>
+              Cards {run.deck.length}
+            </button>
+            <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'relics'} onClick={() => setDeckTab('relics')}>
+              Relics {run.relics.length}
+            </button>
+          </div>
+          {deckTab === 'cards' ? (
+            <>
+              {pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
+              <DeckGrid cards={run.deck} drawn={pile?.drawn} />
+            </>
+          ) : run.relics.length ? (
+            <div className="ld-relic-list">
+              {run.relics.map((id) => (
+                <RelicCard key={id} id={id} />
+              ))}
+            </div>
+          ) : (
+            <p className="ld-muted">No relics yet. Elites, treasure rooms, merchants and some events give them.</p>
+          )}
         </Modal>
       )}
       {picker && (
@@ -356,6 +334,17 @@ export default function LanternDeep() {
             ))}
           </details>
           <div className="ld-row">
+            <button
+              type="button"
+              className="ld-btn"
+              onClick={() => {
+                setConfirmQuit(false);
+                toggleFocus();
+              }}
+            >
+              <Icon name={focus ? 'shrink' : 'expand'} size={16} />
+              {focus ? 'Exit full screen' : 'Full screen'}
+            </button>
             <button
               type="button"
               className="ld-btn"
@@ -523,6 +512,30 @@ function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) 
 }
 
 /* ---------- battle ---------- */
+
+/** What the picked hand will do, drawn like an enemy intent. */
+function ScoreIntent({ s }: { s: Score }) {
+  const parts: ReactElement[] = [];
+  const plain = s.dmg - s.pierce;
+  if (plain > 0) parts.push(<span key="a" className="hit"><Icon name="atk" size={15} />{plain}</span>);
+  if (s.pierce > 0) parts.push(<span key="p" className="pierce"><Icon name="pierce" size={15} />{s.pierce}</span>);
+  if (s.block > 0) parts.push(<span key="b" className="blk"><Icon name="blk" size={15} />{s.block}</span>);
+  if (s.heal > 0) parts.push(<span key="h" className="heal"><Icon name="heal" size={15} />{s.heal}</span>);
+  if (s.bleed > 0) parts.push(<span key="l" className="hit"><Icon name="bleed" size={15} />{s.bleed}</span>);
+  if (s.gold > 0) parts.push(<span key="g" className="buf"><Icon name="gold" size={15} />{s.gold}</span>);
+  return <>{parts}</>;
+}
+
+function describeScore(s: Score) {
+  const out: string[] = [];
+  if (s.dmg - s.pierce > 0) out.push(`${s.dmg - s.pierce} damage`);
+  if (s.pierce > 0) out.push(`${s.pierce} piercing damage that ignores block`);
+  if (s.block > 0) out.push(`${s.block} block`);
+  if (s.heal > 0) out.push(`heal ${s.heal}`);
+  if (s.bleed > 0) out.push(`${s.bleed} bleed`);
+  if (s.gold > 0) out.push(`${s.gold} gold`);
+  return `This hand: ${out.join(', ') || 'nothing'}.`;
+}
 
 function IntentView({ m, str }: { m: Intent; str: number }) {
   const parts: ReactElement[] = [];
@@ -723,13 +736,18 @@ function BattleView(props: {
     <div className="ld-fight">
       <div className="ld-fight-main">
         <section className="ld-stage">
-          <span className="ld-hint">
-            Draw pile {b.draw.length}
-            <span className="ld-hide-phone"> · tap a fighter for details</span>
-          </span>
+          <div className="ld-chips">
+          {score ? (
+            <button type="button" className="ld-intent ld-mine" onClick={() => openInfo('score')} aria-label={`${describeScore(score)} Show how the score adds up.`} title={describeScore(score)}>
+              <ScoreIntent s={score} />
+            </button>
+          ) : (
+            <span />
+          )}
           <button type="button" className="ld-intent" onClick={() => openInfo('enemy')} title={describeIntent(intent, e.str)} aria-label={`${describeIntent(intent, e.str)} Show all its moves.`}>
             <IntentView m={intent} str={e.str} />
           </button>
+          </div>
           <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
             <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="The Lantern Bearer: show your effects">
               <span className="ld-sprite">
@@ -800,21 +818,7 @@ function BattleView(props: {
         <section className="ld-score" aria-live="polite">
           <div className="ld-score-text">
             <div className="ld-hand-name">{score ? score.name : 'Pick cards'}</div>
-            <div className="ld-split">
-              {score
-                ? [
-                    score.dmg > 0 && (
-                      <span key="d" className="hit">
-                        {score.dmg} dmg{score.pierce > 0 && score.pierce < score.dmg ? ` (${score.pierce} pierce)` : score.pierce > 0 ? ' (pierce)' : ''}
-                      </span>
-                    ),
-                    score.block > 0 && <span key="b" className="blk">{score.block} block</span>,
-                    score.heal > 0 && <span key="h" className="heal">+{score.heal} HP</span>,
-                    score.gold > 0 && <span key="g">+{score.gold} gold</span>,
-                    score.bleed > 0 && <span key="l">{score.bleed} bleed</span>,
-                  ].filter(Boolean)
-                : `Up to 5 of your ${size}`}
-            </div>
+            {!score && <div className="ld-split">Up to 5 of your {size}</div>}
           </div>
           <div className="ld-calc mono">
             <span className="ld-chip">{score?.base ?? 0}</span>×<span className={`ld-chip ld-mult${score && fmtMult(score).length > 3 ? " ld-long" : ""}`}>{score ? fmtMult(score) : 0}</span>

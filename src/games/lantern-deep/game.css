@@ -765,6 +765,30 @@
 button.ld-intent {
   color: var(--text);
 }
+/* the picked hand's effect, top left above the player, mirroring the enemy intent */
+/* top row of the stage: your hand's effect on the left, the enemy's intent on the right */
+.ld-chips {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px;
+  pointer-events: none;
+}
+.ld-chips .ld-intent {
+  position: static;
+  pointer-events: auto;
+}
+.ld-chips .ld-intent:last-child {
+  margin-left: auto;
+}
+.ld-intent .pierce {
+  color: var(--rune);
+}
 .ld-faint {
   color: var(--faint);
 }
@@ -850,18 +874,11 @@ button.ld-intent {
 .ld-stat svg {
   color: var(--accent);
 }
-.ld-relics {
-  display: flex;
-  gap: 4px;
-  margin-left: auto;
-  overflow-x: auto;
-  scrollbar-width: none;
-  min-width: 0;
-}
 .ld-top-actions {
   display: flex;
   gap: 4px;
   flex: none;
+  margin-left: auto;
 }
 .ld-icon-btn {
   flex: none;
@@ -883,35 +900,9 @@ button.ld-intent {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
-.ld-relic svg {
-  color: var(--accent);
-}
-.ld-relic[aria-pressed='true'] {
-  border-color: var(--accent);
-}
 .ld-deck-btn {
   padding: 0 10px 0 8px;
-}
-.ld-toast {
-  position: fixed;
-  z-index: 30;
-  top: 76px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(420px, calc(100% - 24px));
-  background: var(--surface);
-  border: 1px solid var(--accent);
-  border-radius: var(--radius);
-  padding: 10px 14px;
-  font-size: 14px;
-  color: var(--muted);
-  box-shadow: 0 8px 24px var(--shadow-strong);
-}
-.ld-toast b {
-  display: block;
-  color: var(--text);
-}
-.ld-x {
+}.ld-x {
   background: var(--surface-2);
 }
 
@@ -1020,14 +1011,6 @@ button.ld-intent {
   border-radius: 50%;
   background: radial-gradient(color-mix(in srgb, var(--accent-fill) 30%, transparent), transparent 65%);
   pointer-events: none;
-}
-.ld-hint {
-  position: absolute;
-  top: 9px;
-  left: 12px;
-  font-size: 11px;
-  opacity: 0.6;
-  z-index: 1;
 }
 .ld-ent {
   position: relative;
@@ -1399,19 +1382,9 @@ button.ld-intent {
   .ld-top .ld-deck-btn {
     padding: 0 7px 0 5px;
   }
-  .ld-relics,
   .ld-top-actions {
     gap: 3px;
   }
-}
-@media (max-width: 560px) {
-  .ld-hide-phone {
-    display: none;
-  }
-}
-/* more relics than fit: they scroll sideways, with a fade on the right as a hint */
-.ld-relics.ld-more {
-  mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent);
 }
 @media (max-width: 400px) {
   .ld-max {
@@ -1422,13 +1395,6 @@ button.ld-intent {
   .ld-fight-main {
     grid-template-rows: minmax(140px, 1fr) auto auto auto;
   }
-}
-/* full screen: the site header is hidden too */
-.ld-toast {
-  margin-top: env(safe-area-inset-top);
-}
-:root.ld-focus .ld-toast {
-  top: 12px;
 }
 /* Portrait fight and map: an exact fit with the page scroll turned off
    (the details sheet and the map still scroll inside themselves). */
