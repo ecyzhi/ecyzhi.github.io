@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { HANDS, MODS, SUITS, enemyById, relicById, type Intent } from './data';
+import { ENEMIES, HANDS, MODS, RELICS, SUITS, enemyById, relicById, type EnemyTier, type Intent, type Mod, type Rarity, type Suit } from './data';
 import {
   EVENTS,
   FLOORS,
@@ -60,6 +60,7 @@ export default function LanternDeep() {
   const [floats, setFloats] = useState<Float[]>([]);
   const [deckTab, setDeckTab] = useState<'cards' | 'relics'>('cards');
   const [showDeck, setShowDeck] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
   const [picker, setPicker] = useState<Picker>(null);
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [bySuit, setBySuit] = useState(false);
@@ -166,7 +167,15 @@ export default function LanternDeep() {
   }, [outOfPlays, run?.battle?.turn]);
 
   if (!playing || !run) {
-    return <Title run={run} stats={stats} onNew={() => startNew('story')} onEndless={() => startNew('endless')} onContinue={() => setPlaying(true)} />;
+    return (
+      <Title run={run} stats={stats} onNew={() => startNew('story')} onEndless={() => startNew('endless')} onContinue={() => setPlaying(true)} onGallery={() => setShowGallery(true)}>
+        {showGallery && (
+          <Modal title="Gallery" onClose={() => setShowGallery(false)}>
+            <Gallery run={run} />
+          </Modal>
+        )}
+      </Title>
+    );
   }
 
   // In a fight: how many cards are left to draw, and which deck cards are out of the draw pile.
@@ -314,9 +323,28 @@ export default function LanternDeep() {
           />
         </Modal>
       )}
+      {showGallery && (
+        <Modal title="Gallery" onClose={() => setShowGallery(false)}>
+          <Gallery run={run} />
+        </Modal>
+      )}
       {confirmQuit && (
         <Modal title="Menu" onClose={() => setConfirmQuit(false)}>
           <p className="ld-muted">Your run is saved on this device. You can leave and pick it up later.</p>
+          <button
+            type="button"
+            className="ld-menu-link"
+            onClick={() => {
+              setConfirmQuit(false);
+              setShowGallery(true);
+            }}
+          >
+            <Icon name="deck" size={17} />
+            <span>
+              <b>Gallery</b>
+              <span className="ld-muted">Every card, enhancement, relic, enemy and hand</span>
+            </span>
+          </button>
           <details className="ld-help">
             <summary>How to play</summary>
             <ol className="ld-help-steps">
@@ -376,7 +404,7 @@ export default function LanternDeep() {
 
 /* ---------- title ---------- */
 
-function Title({ run, stats, onNew, onEndless, onContinue }: { run: Run | null; stats: Stats; onNew: () => void; onEndless: () => void; onContinue: () => void }) {
+function Title({ run, stats, onNew, onEndless, onContinue, onGallery, children }: { run: Run | null; stats: Stats; onNew: () => void; onEndless: () => void; onContinue: () => void; onGallery: () => void; children?: ReactNode }) {
   return (
     <div className="ld ld-title">
       <div className="ld-title-art">
@@ -405,6 +433,9 @@ function Title({ run, stats, onNew, onEndless, onContinue }: { run: Run | null; 
           <button type="button" className="ld-btn" onClick={onEndless}>
             Endless run
           </button>
+          <button type="button" className="ld-btn" onClick={onGallery}>
+            Gallery
+          </button>
         </div>
         <p className="ld-note">Endless: after the Hollow King a new, harder dungeon begins. Merchants also sell max HP. How deep can you go?</p>
         {run && <p className="ld-note">Starting a new run replaces the saved one.</p>}
@@ -415,6 +446,7 @@ function Title({ run, stats, onNew, onEndless, onContinue }: { run: Run | null; 
           </p>
         )}
       </div>
+      {children}
     </div>
   );
 }
@@ -1178,6 +1210,235 @@ function DeckGrid({ cards, onPick, drawn }: { cards: Card[]; onPick?: (id: numbe
         </ul>
       )}
     </>
+  );
+}
+
+/* ---------- gallery ---------- */
+
+const HAND_HOW: Record<string, string> = {
+  'Straight flush': '5 ranks in a row, all one suit.',
+  'Four of a kind': '4 cards of the same rank.',
+  'Full house': 'Three of a kind plus a pair.',
+  Flush: '5 cards of one suit.',
+  Straight: '5 ranks in a row.',
+  'Three of a kind': '3 cards of the same rank.',
+  'Two pair': 'Two pairs of different ranks.',
+  Pair: '2 cards of the same rank.',
+  'High card': 'Just your highest card.',
+};
+const RARITY_ORDER: Rarity[] = ['common', 'uncommon', 'rare'];
+const TIER_ORDER: EnemyTier[] = ['easy', 'normal', 'elite', 'boss'];
+const TIER_NAME: Record<EnemyTier, string> = { easy: 'Early', normal: 'Deeper', elite: 'Elite', boss: 'Boss' };
+
+type GalTab = 'cards' | 'mods' | 'relics' | 'enemies' | 'hands';
+const GAL_TABS: [GalTab, string][] = [
+  ['cards', 'Cards'],
+  ['mods', 'Enhancements'],
+  ['relics', 'Relics'],
+  ['enemies', 'Enemies'],
+  ['hands', 'Hands'],
+];
+
+/** One row of filter chips. */
+function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <div className="ld-gal-chips" role="group" aria-label={label}>
+      {options.map(([v, l]) => (
+        <button key={v} type="button" className="ld-gal-chip" aria-pressed={value === v} onClick={() => onChange(v)}>
+          {l}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+function SortSelect<T extends string>({ value, options, onChange }: { value: T; options: [T, string][]; onChange: (v: T) => void }) {
+  return (
+    <label className="ld-gal-sort">
+      <Icon name="sort" size={15} />
+      <select aria-label="Sort by" value={value} onChange={(e) => onChange(e.target.value as T)}>
+        {options.map(([v, l]) => (
+          <option key={v} value={v}>
+            {l}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** Every card, enhancement, relic, enemy and hand in the game, with filters. */
+function Gallery({ run }: { run: Run | null }) {
+  const [tab, setTab] = useState<GalTab>('cards');
+  const [q, setQ] = useState('');
+  const [suit, setSuit] = useState<'all' | Suit>('all');
+  const [cardSort, setCardSort] = useState<'suit' | 'rank-up' | 'rank-down'>('suit');
+  const [modSort, setModSort] = useState<'game' | 'az'>('game');
+  const [rarity, setRarity] = useState<'all' | 'owned' | Rarity>('all');
+  const [relicSort, setRelicSort] = useState<'rarity' | 'az'>('rarity');
+  const [tier, setTier] = useState<'all' | EnemyTier>('all');
+  const [enemySort, setEnemySort] = useState<'depth' | 'hp' | 'az'>('depth');
+  const [handSort, setHandSort] = useState<'best' | 'base' | 'mult'>('best');
+
+  const needle = q.trim().toLowerCase();
+  const match = (...parts: string[]) => !needle || parts.some((p) => p.toLowerCase().includes(needle));
+  const owned = new Set(run?.relics ?? []);
+
+  let body: ReactNode;
+  let count = 0;
+  if (tab === 'cards') {
+    const cards: Card[] = [];
+    let id = 0;
+    for (const s of SUITS) for (let r = 1; r <= 10; r++) cards.push({ id: id++, s: s.id, r, bonus: 0 });
+    const list = cards
+      .filter((c) => (suit === 'all' || c.s === suit) && match(`${c.r}`, suitName(c.s), SUITS.find((x) => x.id === c.s)!.text))
+      .sort((a, b) => (cardSort === 'suit' ? 0 : cardSort === 'rank-up' ? a.r - b.r : b.r - a.r) || a.s.localeCompare(b.s) || a.r - b.r);
+    count = list.length;
+    const suits = SUITS.filter((s) => suit === 'all' || s.id === suit);
+    body = (
+      <>
+        <ul className="ld-gal-suits">
+          {suits.map((s) => (
+            <li key={s.id} className={`s-${s.id}`}>
+              <Icon name={s.id} size={18} />
+              <span>
+                <b>{s.name}.</b> {s.text}
+              </span>
+            </li>
+          ))}
+        </ul>
+        <div className="ld-deck">
+          {list.map((c) => (
+            <CardView key={c.id} card={c} small />
+          ))}
+        </div>
+        <p className="ld-note">Every run starts with these 40 cards: ranks 1 to 10 in each suit. Enhancements and sharpening change them as you go.</p>
+      </>
+    );
+  } else if (tab === 'mods') {
+    const list = (Object.keys(MODS) as Mod[]).filter((m) => match(MODS[m].name, MODS[m].text));
+    if (modSort === 'az') list.sort((a, b) => MODS[a].name.localeCompare(MODS[b].name));
+    count = list.length;
+    body = (
+      <ul className="ld-gal-list">
+        {list.map((m, i) => (
+          <li key={m} className="ld-gal-item">
+            <CardView card={{ id: i, s: SUITS[i % 4].id, r: 7, bonus: 0, mod: m }} small />
+            <div>
+              <b>{MODS[m].name}</b>
+              <p className="ld-muted">{MODS[m].text}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  } else if (tab === 'relics') {
+    const list = RELICS.filter((r) => (rarity === 'all' ? true : rarity === 'owned' ? owned.has(r.id) : r.rarity === rarity) && match(r.name, r.text, r.rarity)).sort(
+      (a, b) => (relicSort === 'rarity' ? RARITY_ORDER.indexOf(a.rarity) - RARITY_ORDER.indexOf(b.rarity) : 0) || a.name.localeCompare(b.name),
+    );
+    count = list.length;
+    body = list.length ? (
+      <div className="ld-relic-list">
+        {list.map((r) => (
+          <RelicCard key={r.id} id={r.id}>
+            {owned.has(r.id) && <span className="ld-gal-owned mono">yours</span>}
+          </RelicCard>
+        ))}
+      </div>
+    ) : null;
+  } else if (tab === 'enemies') {
+    const list = ENEMIES.filter((e) => (tier === 'all' || e.tier === tier) && match(e.name, e.text, TIER_NAME[e.tier])).sort(
+      (a, b) => (enemySort === 'depth' ? TIER_ORDER.indexOf(a.tier) - TIER_ORDER.indexOf(b.tier) : enemySort === 'hp' ? b.hp - a.hp : 0) || a.name.localeCompare(b.name),
+    );
+    count = list.length;
+    body = (
+      <ul className="ld-gal-list">
+        {list.map((e) => (
+          <li key={e.id} className="ld-gal-item ld-gal-enemy">
+            <span className="ld-gal-sprite">
+              <EnemySprite id={e.id} name={e.name} />
+            </span>
+            <div>
+              <b>{e.name}</b> <span className="ld-rarity mono">{TIER_NAME[e.tier].toLowerCase()}</span>
+              <span className="ld-gal-hp mono">
+                <Icon name="heart" size={13} />
+                {e.hp}
+              </span>
+              <p className="ld-muted">{e.text.replace(/^(Elite|Boss)\. /, '')}</p>
+              <ol className="ld-gal-moves">
+                {e.moves.map((m, i) => (
+                  <li key={i} className="ld-move-badge" title={describeMove(m, 0)}>
+                    <IntentView m={m} str={0} />
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </li>
+        ))}
+      </ul>
+    );
+  } else {
+    const list = HANDS.filter(([n]) => match(n, HAND_HOW[n])).sort((a, b) => (handSort === 'base' ? b[1] - a[1] : handSort === 'mult' ? b[2] - a[2] : 0));
+    count = list.length;
+    body = (
+      <table className="ld-table ld-gal-hands">
+        <thead>
+          <tr>
+            <th>Hand</th>
+            <th>Base × Mult</th>
+          </tr>
+        </thead>
+        <tbody>
+          {list.map(([n, hb, hm]) => (
+            <tr key={n}>
+              <td>
+                <b>{n}</b>
+                <span className="ld-muted">{HAND_HOW[n]}</span>
+              </td>
+              <td className="mono">
+                {hb} × {hm}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    );
+  }
+
+  return (
+    <div className="ld-gallery">
+      <div className="ld-tabs ld-gal-tabs" role="tablist">
+        {GAL_TABS.map(([id, label]) => (
+          <button key={id} type="button" role="tab" className="ld-tab" aria-selected={tab === id} onClick={() => setTab(id)}>
+            {label}
+          </button>
+        ))}
+      </div>
+      <div className="ld-gal-tools">
+        <input type="search" className="ld-gal-search" placeholder="Search" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search the gallery" />
+        {tab === 'cards' && (
+          <SortSelect value={cardSort} onChange={setCardSort} options={[['suit', 'By suit'], ['rank-up', 'Rank, low first'], ['rank-down', 'Rank, high first']]} />
+        )}
+        {tab === 'mods' && <SortSelect value={modSort} onChange={setModSort} options={[['game', 'Default'], ['az', 'A to Z']]} />}
+        {tab === 'relics' && <SortSelect value={relicSort} onChange={setRelicSort} options={[['rarity', 'By rarity'], ['az', 'A to Z']]} />}
+        {tab === 'enemies' && <SortSelect value={enemySort} onChange={setEnemySort} options={[['depth', 'By depth'], ['hp', 'Most HP'], ['az', 'A to Z']]} />}
+        {tab === 'hands' && <SortSelect value={handSort} onChange={setHandSort} options={[['best', 'Best first'], ['base', 'Highest base'], ['mult', 'Highest mult']]} />}
+      </div>
+      {tab === 'cards' && <Chips label="Suit" value={suit} onChange={setSuit} options={[['all', 'All'], ...SUITS.map((s) => [s.id, s.name] as [Suit, string])]} />}
+      {tab === 'relics' && (
+        <Chips
+          label="Rarity"
+          value={rarity}
+          onChange={setRarity}
+          options={[['all', 'All'], ['common', 'Common'], ['uncommon', 'Uncommon'], ['rare', 'Rare'], ...(run ? ([['owned', `Yours ${owned.size}`]] as ['owned', string][]) : [])]}
+        />
+      )}
+      {tab === 'enemies' && <Chips label="Type" value={tier} onChange={setTier} options={[['all', 'All'], ...TIER_ORDER.map((t) => [t, TIER_NAME[t]] as [EnemyTier, string])]} />}
+      <p className="ld-gal-count mono" aria-live="polite">
+        {count} shown
+      </p>
+      {count ? body : <p className="ld-muted">Nothing matches.</p>}
+    </div>
   );
 }
 
