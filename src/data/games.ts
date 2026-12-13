@@ -10,9 +10,9 @@ export interface Game {
 // Newest first. Add src/pages/games/<slug>.astro and set `live` when a game ships.
 export const games: Game[] = [
   {
-    slug: 'lantern-deep',
-    name: 'Lantern Deep',
-    blurb: 'A roguelike deckbuilder. Play poker hands to fight your way down a dark dungeon.',
+    slug: 'sunpaw',
+    name: 'Sunpaw',
+    blurb: 'A cute roguelike deckbuilder. Help a baby sun bear play poker hands down through the sewers to win back the honey.',
     tags: ['Roguelike', 'Cards'],
     live: true,
   },

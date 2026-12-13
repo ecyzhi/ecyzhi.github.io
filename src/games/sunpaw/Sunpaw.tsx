@@ -44,7 +44,7 @@ import {
 import { Icon, iconPath } from './icons';
 import { EnemySprite, PlayerSprite } from './sprites';
 import { faqs, steps } from './help';
-import '@fontsource-variable/cinzel';
+import '@fontsource-variable/fredoka';
 import './game.css';
 
 type Float = Fx & { key: number };
@@ -53,7 +53,7 @@ type Picker = { title: string; note: string; onPick: (id: number) => void } | nu
 const suitName = (s: string) => SUITS.find((x) => x.id === s)!.name;
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function LanternDeep() {
+export default function Sunpaw() {
   const [run, setRun] = useState<Run | null>(() => loadRun());
   const [stats, setStats] = useState<Stats>(() => loadStats());
   const [playing, setPlaying] = useState(false);
@@ -92,11 +92,11 @@ export default function LanternDeep() {
 
   // Full screen: hides the site header too, and asks the browser for real
   // full screen where it allows it (not on iPhone, where the CSS alone applies).
-  const [focus, setFocus] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('lantern-deep:focus') === '1');
+  const [focus, setFocus] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('sunpaw:focus') === '1');
   useEffect(() => {
     document.documentElement.classList.toggle('ld-focus', inRun && focus);
     try {
-      localStorage.setItem('lantern-deep:focus', focus ? '1' : '0');
+      localStorage.setItem('sunpaw:focus', focus ? '1' : '0');
     } catch {}
     return () => document.documentElement.classList.remove('ld-focus');
   }, [inRun, focus]);
@@ -313,7 +313,7 @@ export default function LanternDeep() {
                   Cards {run.deck.length}
                 </button>
                 <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'relics'} onClick={() => setDeckTab('relics')}>
-                  Relics {run.relics.length}
+                  Trinkets {run.relics.length}
                 </button>
               </div>
               {deckTab === 'cards' && pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
@@ -329,7 +329,7 @@ export default function LanternDeep() {
               ))}
             </div>
           ) : (
-            <p className="ld-muted">No relics yet. Elites, treasure rooms, merchants and some events give them.</p>
+            <p className="ld-muted">No trinkets yet. Elites, honey pots, the peddler and some curious spots give them.</p>
           )}
         </Modal>
       )}
@@ -360,7 +360,7 @@ export default function LanternDeep() {
             <Icon name="deck" size={17} />
             <span>
               <b>Gallery</b>
-              <span className="ld-muted">Every card, enhancement, relic, enemy and hand</span>
+              <span className="ld-muted">Every card, enhancement, trinket, enemy and hand</span>
             </span>
           </button>
           <details className="ld-help">
@@ -432,13 +432,13 @@ function Title({ run, stats, onNew, onEndless, onContinue, onGallery, children }
             <PlayerSprite />
           </div>
           <div className="ld-sprite ld-far">
-            <EnemySprite id="hollow-king" name="The Hollow King" />
+            <EnemySprite id="hollow-king" name="The Rat King" />
           </div>
         </div>
       </div>
       <div className="ld-title-body">
-        <h2 className="ld-logo">Lantern Deep</h2>
-        <p className="ld-muted">Twelve floors down, one lantern, forty cards. Play poker hands to fight what lives in the dark.</p>
+        <h2 className="ld-logo">Sunpaw</h2>
+        <p className="ld-muted">One baby sun bear, twelve floors of sewer, forty cards. Play poker hands to win back the town’s honey from the Rat King.</p>
         <div className="ld-row">
           {run && (
             <button type="button" className="ld-btn ld-pri" onClick={onContinue}>
@@ -455,7 +455,7 @@ function Title({ run, stats, onNew, onEndless, onContinue, onGallery, children }
             Gallery
           </button>
         </div>
-        <p className="ld-note">Endless: after the Hollow King a new, harder dungeon begins. Merchants also sell max HP. How deep can you go?</p>
+        <p className="ld-note">Endless: after the Rat King a deeper, harder sewer begins. The peddler also sells max HP. How deep can you go?</p>
         {run && <p className="ld-note">Starting a new run replaces the saved one.</p>}
         {stats.runs > 0 && (
           <p className="ld-note mono">
@@ -477,11 +477,11 @@ const endlessLabel = (total: number) => `depth ${Math.floor((total - 1) / FLOORS
 const NODE_NAMES: Record<string, string> = {
   fight: 'Fight',
   elite: 'Elite',
-  event: 'Shrine',
-  camp: 'Campfire',
-  shop: 'Merchant',
-  treasure: 'Treasure',
-  boss: 'The Hollow King',
+  event: 'Curious spot',
+  camp: 'Nap spot',
+  shop: 'Peddler',
+  treasure: 'Honey pot',
+  boss: 'The Rat King',
 };
 
 function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) {
@@ -510,10 +510,10 @@ function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) 
     <section className="ld-panel ld-map-panel">
       <div className="ld-map-head">
         <h3>Choose your path</h3>
-        <p className="ld-muted">{run.path.length ? 'Pick one of the glowing rooms to go deeper.' : 'Pick a room on the first floor to begin.'}</p>
+        <p className="ld-muted">{run.path.length ? 'Pick one of the glowing spots to go deeper.' : 'Pick a spot on the first floor to begin.'}</p>
       </div>
       <div className="ld-map" ref={wrap}>
-        <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Dungeon map">
+        <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Sewer map">
           {run.map.flatMap((n) =>
             n.next.map((m) => {
               const a = pos(n.id);
@@ -799,11 +799,11 @@ function BattleView(props: {
           </button>
           </div>
           <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
-            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="The Lantern Bearer: show your effects">
+            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="Beru the sun bear: show your effects">
               <span className="ld-sprite">
                 <PlayerSprite />
               </span>
-              <span className="ld-name">The Lantern Bearer</span>
+              <span className="ld-name">Beru</span>
             </button>
             <Bar hp={run.hp} max={run.max} />
             <button type="button" className="ld-ent-stats mono" onClick={() => openInfo('you')} aria-label="Show your effects">
@@ -968,7 +968,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
                 ))}
               </tbody>
             </table>
-            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Blade among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage, and Rune shares ignore the enemy’s block.</p>
+            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Claw among them. Score = base × multiplier. Each scoring Box turns its share of the score into block; the rest is damage, and Star shares ignore the enemy’s block.</p>
             <div className="ld-suits ld-gap">
               {SUITS.map((s) => (
                 <div key={s.id} className={`s-${s.id}`}>
@@ -991,7 +991,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
         )}
         {tab === 'you' && (
           <>
-            <h4 className="ld-info-title">The Lantern Bearer</h4>
+            <h4 className="ld-info-title">Beru</h4>
             <PlayerInfo run={run} />
           </>
         )}
@@ -1148,15 +1148,15 @@ function Breakdown({ s }: { s: Score }) {
         <dd>
           {s.shields === 0 ? (
             <>
-              no Shields, so all {s.total} is <b className="hit">damage</b>
+              no Boxes, so all {s.total} is <b className="hit">damage</b>
             </>
           ) : s.shields === s.cards ? (
             <>
-              all Shields, so all {s.total} is <b className="blk">block</b>
+              all Boxes, so all {s.total} is <b className="blk">block</b>
             </>
           ) : (
             <>
-              {s.shields} of {s.cards} cards are Shields: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
+              {s.shields} of {s.cards} cards are Boxes: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
               <b className="hit">{s.dmg} damage</b>
             </>
           )}
@@ -1166,7 +1166,7 @@ function Breakdown({ s }: { s: Score }) {
         <div>
           <dt>Pierce</dt>
           <dd>
-            {s.runes} of {s.cards} cards are Runes: {s.total} × {s.runes}/{s.cards} = <b className="hit">{s.pierce} damage</b> ignores the enemy’s block
+            {s.runes} of {s.cards} cards are Stars: {s.total} × {s.runes}/{s.cards} = <b className="hit">{s.pierce} damage</b> ignores the enemy’s block
           </dd>
         </div>
       )}
@@ -1174,7 +1174,7 @@ function Breakdown({ s }: { s: Score }) {
         <div>
           <dt>Heal</dt>
           <dd>
-            {s.herbs} Herb{s.herbs > 1 ? 's' : ''} = <b className="heal">+{s.heal} HP</b>
+            {s.herbs} Honey = <b className="heal">+{s.heal} HP</b>
           </dd>
         </div>
       )}
@@ -1252,7 +1252,7 @@ type GalTab = 'cards' | 'mods' | 'relics' | 'enemies' | 'hands';
 const GAL_TABS: [GalTab, string][] = [
   ['cards', 'Cards'],
   ['mods', 'Enhancements'],
-  ['relics', 'Relics'],
+  ['relics', 'Trinkets'],
   ['enemies', 'Enemies'],
   ['hands', 'Hands'],
 ];
@@ -1285,7 +1285,7 @@ function SortSelect<T extends string>({ value, options, onChange }: { value: T; 
   );
 }
 
-/** Every card, enhancement, relic, enemy and hand in the game, with filters. */
+/** Every card, enhancement, trinket, enemy and hand in the game, with filters. */
 function Gallery({ run, onClose }: { run: Run | null; onClose: () => void }) {
   const [tab, setTab] = useState<GalTab>('cards');
   const [q, setQ] = useState('');
@@ -1443,7 +1443,7 @@ function Gallery({ run, onClose }: { run: Run | null; onClose: () => void }) {
         )}
         {tab === 'mods' && <SortSelect value={modSort} onChange={setModSort} options={[['game', 'Default'], ['az', 'A to Z']]} />}
         {tab === 'relics' && <SortSelect value={relicSort} onChange={setRelicSort} options={[['rarity', 'By rarity'], ['az', 'A to Z']]} />}
-        {tab === 'enemies' && <SortSelect value={enemySort} onChange={setEnemySort} options={[['depth', 'By depth'], ['hp', 'Most HP'], ['az', 'A to Z']]} />}
+        {tab === 'enemies' && <SortSelect value={enemySort} onChange={setEnemySort} options={[['depth', 'By toughness'], ['hp', 'Most HP'], ['az', 'A to Z']]} />}
         {tab === 'hands' && <SortSelect value={handSort} onChange={setHandSort} options={[['best', 'Best first'], ['base', 'Highest base'], ['mult', 'Highest mult']]} />}
       </div>
       {tab === 'cards' && <Chips label="Suit" value={suit} onChange={setSuit} options={[['all', 'All'], ...SUITS.map((s) => [s.id, s.name] as [Suit, string])]} />}
@@ -1497,14 +1497,14 @@ function RewardView({ run, act }: { run: Run; act: Act }) {
   const pickedCard = picked === null ? null : rw.cards[picked];
   return (
     <section className="ld-panel ld-room">
-      <h3 className="ld-room-title">{rw.nextDepth ? 'The Hollow King falls' : 'Victory'}</h3>
+      <h3 className="ld-room-title">{rw.nextDepth ? 'The Rat King runs off' : 'You win'}</h3>
       <p className="ld-muted">
         You found {rw.gold} gold.
-        {rw.nextDepth && ` A stair leads further down: depth ${depthOf(run) + 2} is harder. You rest a little (+30% HP) on the way.`}
+        {rw.nextDepth && ` A pipe leads further down: depth ${depthOf(run) + 2} is harder. You nap a little (+30% HP) on the way.`}
       </p>
       {rw.relic && (
         <>
-          <h4>Relic</h4>
+          <h4>Trinket</h4>
           <RelicCard id={rw.relic}>
             <button type="button" className="ld-btn ld-pri" disabled={rw.relicTaken} onClick={() => act((r) => { takeRelic(r, rw.relic!); r.reward!.relicTaken = true; })}>
               {rw.relicTaken ? 'Taken' : 'Take'}
@@ -1555,8 +1555,8 @@ function ShopView({ run, act, onRemove }: { run: Run; act: Act; onRemove: () => 
   const s = run.shop!;
   return (
     <section className="ld-panel ld-room">
-      <h3 className="ld-room-title">Wandering Merchant</h3>
-      <p className="ld-muted">“Light’s scarce down here. Everything else is for sale.” You have {run.gold} gold.</p>
+      <h3 className="ld-room-title">Raccoon Peddler</h3>
+      <p className="ld-muted">“Shiny things, fresh from the drains. Everything’s for sale.” You have {run.gold} gold.</p>
       <h4>Cards</h4>
       <div className="ld-picks">
         {s.items.map((it, i) =>
@@ -1571,7 +1571,7 @@ function ShopView({ run, act, onRemove }: { run: Run; act: Act; onRemove: () => 
           ) : null,
         )}
       </div>
-      <h4>Relics</h4>
+      <h4>Trinkets</h4>
       <div className="ld-relic-list">
         {s.items.map((it, i) =>
           it.relic ? (
@@ -1649,8 +1649,8 @@ function CampView({ run, act, onSharpen }: { run: Run; act: Act; onSharpen: () =
   const c = run.camp!;
   return (
     <section className="ld-panel ld-room">
-      <h3 className="ld-room-title">Campfire</h3>
-      <p className="ld-muted">The fire pushes back the dark for a while. Choose one.</p>
+      <h3 className="ld-room-title">Nap spot</h3>
+      <p className="ld-muted">A dry, warm corner by a boiler pipe. Choose one.</p>
       {!c.done ? (
         <div className="ld-choices">
           <button type="button" className="ld-choice" onClick={() => act(rest)} disabled={run.hp >= run.max}>
@@ -1666,13 +1666,13 @@ function CampView({ run, act, onSharpen }: { run: Run; act: Act; onSharpen: () =
         </div>
       ) : (
         <>
-          <p className="ld-result">{c.done === 'rest' ? 'You rest by the fire.' : 'Your card is sharper now (+4):'}</p>
+          <p className="ld-result">{c.done === 'rest' ? 'You curl up for a cosy nap.' : 'Your card is sharper now (+4):'}</p>
           <Outcome gains={c.healed ? [{ kind: 'hp', v: c.healed }] : undefined} cards={c.card ? [c.card] : undefined} />
         </>
       )}
       <div className="ld-row ld-gap">
         <button type="button" className={c.done ? 'ld-btn ld-pri' : 'ld-btn'} onClick={() => act(backToMap)}>
-          {c.done ? 'Continue' : 'Leave the fire'}
+          {c.done ? 'Continue' : 'Move on'}
         </button>
       </div>
     </section>
@@ -1713,7 +1713,7 @@ function TreasureView({ run, act }: { run: Run; act: Act }) {
   const t = run.treasure!;
   return (
     <section className="ld-panel ld-room">
-      <h3 className="ld-room-title">Treasure</h3>
+      <h3 className="ld-room-title">Honey pot</h3>
       <p className="ld-muted">An old chest, its lock long rusted through.</p>
       {t.relic ? (
         <RelicCard id={t.relic}>
@@ -1737,10 +1737,10 @@ function EndView({ run, onNew, onTitle }: { run: Run; onNew: () => void; onTitle
   const won = run.screen === 'won';
   return (
     <section className="ld-panel ld-room ld-end">
-      <h3 className="ld-room-title">{won ? 'The Hollow King falls' : 'Your lantern goes out'}</h3>
+      <h3 className="ld-room-title">{won ? 'The Rat King runs off' : 'Time for a long nap'}</h3>
       <p className="ld-muted">
         {won
-          ? 'The crown rolls into the dark and the deep goes quiet. You climb back up into the light.'
+          ? 'The Rat King drops his crown and scurries off down a drain. You carry the town’s honey back up into the light, and you get the first spoonful.'
           : isEndless(run)
             ? `The endless run ends at ${endlessLabel(totalFloor(run))}: ${totalFloor(run)} floors down.`
             : `The run ends on floor ${floorOf(run)}. The next run starts from the top with a fresh deck.`}
@@ -1759,7 +1759,7 @@ function EndView({ run, onNew, onTitle }: { run: Run; onNew: () => void; onTitle
           <dd>{run.deck.length}</dd>
         </div>
         <div>
-          <dt>relics</dt>
+          <dt>trinkets</dt>
           <dd>{run.relics.length}</dd>
         </div>
       </dl>

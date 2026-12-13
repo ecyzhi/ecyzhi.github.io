@@ -1,25 +1,25 @@
 ---
 import Base from '../../layouts/Base.astro';
-import LanternDeep from '../../games/lantern-deep/LanternDeep';
-import { faqs, steps } from '../../games/lantern-deep/help';
+import Sunpaw from '../../games/sunpaw/Sunpaw';
+import { faqs, steps } from '../../games/sunpaw/help';
 
 
 ---
 <Base
   coverSafeArea
-  title="Lantern Deep · roguelike card game"
-  description="A free roguelike deckbuilder you play in the browser. Fight down twelve dungeon floors by playing poker hands, collect relics and build your deck. Works on phone and desktop."
+  title="Sunpaw · cute roguelike card game"
+  description="A free, cute roguelike deckbuilder you play in the browser. Help a baby sun bear fight down twelve sewer floors with poker hands, collect trinkets and build your deck. Works on phone and desktop."
 >
   <div class="wrap page">
-    <nav aria-label="Breadcrumb" class="crumbs mono ld-page-extra"><a href="/games/">games</a> / <span aria-current="page">lantern deep</span></nav>
-    <h1 class="visually-hidden">Lantern Deep</h1>
+    <nav aria-label="Breadcrumb" class="crumbs mono ld-page-extra"><a href="/games/">games</a> / <span aria-current="page">sunpaw</span></nav>
+    <h1 class="visually-hidden">Sunpaw</h1>
 
-    <LanternDeep client:only="react">
+    <Sunpaw client:only="react">
       <div slot="fallback" class="loading card">
         <noscript>This game needs JavaScript turned on.</noscript>
-        <span class="mono">lighting the lantern…</span>
+        <span class="mono">waking the little bear…</span>
       </div>
-    </LanternDeep>
+    </Sunpaw>
 
     <section class="how ld-page-extra" aria-labelledby="how">
       <h2 id="how">How to play</h2>
