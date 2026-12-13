@@ -411,19 +411,23 @@
   font: inherit;
 }
 .ld-card.s-blade,
-.ld-suits .s-blade {
+.ld-suits .s-blade,
+.ld-gal-suits .s-blade {
   --c: var(--blade);
 }
 .ld-card.s-shield,
-.ld-suits .s-shield {
+.ld-suits .s-shield,
+.ld-gal-suits .s-shield {
   --c: var(--shield);
 }
 .ld-card.s-herb,
-.ld-suits .s-herb {
+.ld-suits .s-herb,
+.ld-gal-suits .s-herb {
   --c: var(--herb);
 }
 .ld-card.s-rune,
-.ld-suits .s-rune {
+.ld-suits .s-rune,
+.ld-gal-suits .s-rune {
   --c: var(--rune);
 }
 .ld-sn {
@@ -1487,4 +1491,200 @@ button.ld-intent {
 .ld-chips .ld-intent:last-child:not(.ld-mine) {
   flex: none;
   max-width: 50%;
+}
+/* gallery */
+.ld-menu-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  margin: 12px 0 4px;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+}
+.ld-menu-link svg {
+  color: var(--accent);
+  flex: none;
+}
+.ld-menu-link > span {
+  display: grid;
+}
+.ld-menu-link .ld-muted {
+  font-size: 13px;
+}
+.ld-gal-tabs {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.ld-gal-tabs .ld-tab {
+  flex: none;
+  padding: 0 12px;
+}
+.ld-gal-tools {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.ld-gal-search {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+}
+.ld-gal-search:focus-visible,
+.ld-gal-sort select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.ld-gal-sort {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 10px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--muted);
+}
+.ld-gal-sort select {
+  height: 36px;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  padding-right: 8px;
+  max-width: 150px;
+}
+.ld-gal-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ld-gal-chip {
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ld-gal-chip[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: color-mix(in srgb, var(--accent-fill) 14%, var(--surface));
+}
+.ld-gal-count {
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--faint);
+}
+.ld-gal-suits {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+}
+.ld-gal-suits li {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.ld-gal-suits li > span {
+  color: var(--muted);
+}
+.ld-gal-suits b {
+  color: var(--text);
+}
+.ld-gal-suits svg {
+  color: var(--c);
+  flex: none;
+}
+.ld-gal-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.ld-gal-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.ld-gal-item > .ld-card {
+  width: 74px;
+  flex: none;
+}
+.ld-gallery {
+  min-height: min(70vh, 560px);
+}
+.ld-gal-item p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.ld-gal-sprite {
+  width: 72px;
+  height: 80px;
+  flex: none;
+  display: grid;
+  place-items: end center;
+  border-radius: 10px;
+  background: var(--stage);
+}
+.ld-gal-sprite svg {
+  max-width: 64px;
+  max-height: 72px;
+}
+.ld-gal-hp {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 8px;
+  font-size: 13px;
+  color: var(--hp);
+}
+.ld-gal-moves {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.ld-gal-owned {
+  align-self: center;
+  font-size: 12px;
+  color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: 99px;
+  padding: 1px 8px;
+}
+.ld-gal-hands td span {
+  display: block;
+  font-size: 13px;
+}
+.ld-gal-moves .ld-move-badge {
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
