@@ -36,14 +36,14 @@ export const HANDS: [HandName, number, number][] = [
 ];
 
 export const MODS: Record<Mod, { name: string; text: string }> = {
-  ember: { name: 'Sunbeam', text: '+6 to the score base when it scores.' },
+  ember: { name: 'Ember', text: '+6 to the score base when it scores.' },
   glass: { name: 'Bubble', text: 'Doubles the multiplier when it scores. 1 in 4 chance to pop.' },
-  echo: { name: 'Purr', text: 'Counts twice in the score: its rank and suit bonus are added twice.' },
-  gilded: { name: 'Golden', text: '+3 gold when it scores.' },
-  iron: { name: 'Cosy', text: '+5 block at the end of your turn if it is still in your hand.' },
-  thorn: { name: 'Prickle', text: 'Gives the enemy 3 bleed when it scores.' },
+  echo: { name: 'Echo', text: 'Counts twice in the score: its rank and suit bonus are added twice.' },
+  gilded: { name: 'Gilded', text: '+3 gold when it scores.' },
+  iron: { name: 'Iron', text: '+5 block at the end of your turn if it is still in your hand.' },
+  thorn: { name: 'Thorn', text: 'Gives the enemy 3 bleed when it scores.' },
   moon: { name: 'Moon', text: 'Draw 1 more card when it scores.' },
-  wild: { name: 'Rainbow', text: 'Counts as every suit for a flush.' },
+  wild: { name: 'Wild', text: 'Counts as every suit for a flush.' },
 };
 
 export type Rarity = 'common' | 'uncommon' | 'rare';

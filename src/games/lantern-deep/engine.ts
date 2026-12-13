@@ -444,7 +444,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
       if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Sunny Sill');
       if (c.s === 'blade') blades++;
       if (c.s === 'herb') heal += has(run, 'herb-pouch') ? 4 : 2;
-      if (c.mod === 'ember') add(baseParts, 6, 'Sunbeam');
+      if (c.mod === 'ember') add(baseParts, 6, 'Ember');
       if (c.mod === 'glass') timesParts.push({ v: 2, label: 'Bubble' });
       if (c.mod === 'gilded') gold += 3;
       if (c.mod === 'thorn') bleed += 3;
@@ -862,17 +862,17 @@ export const EVENTS: EventDef[] = [
   {
     id: 'forge',
     name: 'Owl’s Workshop',
-    text: 'A sleepy owl tinkers with charms by a warm boiler. She could add a little magic to one card.',
+    text: 'A sleepy owl tinkers by a warm boiler. She could add a little magic to one card.',
     options: [
       {
         label: 'Give a random card a random mod',
         run: (r) => {
           const plain = r.deck.filter((c) => !c.mod);
-          if (!plain.length) return 'Every card already has a charm.';
+          if (!plain.length) return 'Every card already carries a mark.';
           const c = pick(r, plain);
           c.mod = pick(r, MOD_LIST);
           note(r, { cards: [c] });
-          return 'The owl hoots. One of your cards gets a charm:';
+          return 'The owl hoots. One of your cards takes the mark:';
         },
       },
       {

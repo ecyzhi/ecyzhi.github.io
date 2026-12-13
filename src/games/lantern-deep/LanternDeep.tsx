@@ -360,7 +360,7 @@ export default function LanternDeep() {
             <Icon name="deck" size={17} />
             <span>
               <b>Gallery</b>
-              <span className="ld-muted">Every card, charm, trinket, enemy and hand</span>
+              <span className="ld-muted">Every card, enhancement, trinket, enemy and hand</span>
             </span>
           </button>
           <details className="ld-help">
@@ -1251,7 +1251,7 @@ const TIER_NAME: Record<EnemyTier, string> = { easy: 'Early', normal: 'Deeper', 
 type GalTab = 'cards' | 'mods' | 'relics' | 'enemies' | 'hands';
 const GAL_TABS: [GalTab, string][] = [
   ['cards', 'Cards'],
-  ['mods', 'Charms'],
+  ['mods', 'Enhancements'],
   ['relics', 'Trinkets'],
   ['enemies', 'Enemies'],
   ['hands', 'Hands'],
@@ -1285,7 +1285,7 @@ function SortSelect<T extends string>({ value, options, onChange }: { value: T; 
   );
 }
 
-/** Every card, charm, trinket, enemy and hand in the game, with filters. */
+/** Every card, enhancement, trinket, enemy and hand in the game, with filters. */
 function Gallery({ run, onClose }: { run: Run | null; onClose: () => void }) {
   const [tab, setTab] = useState<GalTab>('cards');
   const [q, setQ] = useState('');
@@ -1330,7 +1330,7 @@ function Gallery({ run, onClose }: { run: Run | null; onClose: () => void }) {
             <CardView key={c.id} card={c} small />
           ))}
         </div>
-        <p className="ld-note">Every run starts with these 40 cards: ranks 1 to 10 in each suit. Charms and sharpening change them as you go.</p>
+        <p className="ld-note">Every run starts with these 40 cards: ranks 1 to 10 in each suit. Enhancements and sharpening change them as you go.</p>
       </>
     );
   } else if (tab === 'mods') {
