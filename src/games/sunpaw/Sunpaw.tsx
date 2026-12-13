@@ -799,11 +799,11 @@ function BattleView(props: {
           </button>
           </div>
           <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
-            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="Madu the sun bear: show your effects">
+            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="Beru the sun bear: show your effects">
               <span className="ld-sprite">
                 <PlayerSprite />
               </span>
-              <span className="ld-name">Madu</span>
+              <span className="ld-name">Beru</span>
             </button>
             <Bar hp={run.hp} max={run.max} />
             <button type="button" className="ld-ent-stats mono" onClick={() => openInfo('you')} aria-label="Show your effects">
@@ -991,7 +991,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
         )}
         {tab === 'you' && (
           <>
-            <h4 className="ld-info-title">Madu</h4>
+            <h4 className="ld-info-title">Beru</h4>
             <PlayerInfo run={run} />
           </>
         )}

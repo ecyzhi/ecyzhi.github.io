@@ -38,7 +38,7 @@ export function PlayerSprite() {
   const furHi = '#54454a';
   const muzzle = '#e9b98a';
   return (
-    <svg viewBox="0 0 160 170" role="img" aria-label="Madu the sun bear">
+    <svg viewBox="0 0 160 170" role="img" aria-label="Beru the sun bear">
       <Shadow w={46} />
       {/* body */}
       <ellipse cx="72" cy="128" rx="35" ry="31" fill={fur} />
