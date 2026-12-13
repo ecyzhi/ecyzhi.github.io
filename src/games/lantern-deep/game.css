@@ -727,8 +727,16 @@
 .ld-modal::backdrop {
   background: rgba(5, 6, 8, 0.7);
 }
+.ld-modal-top {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--surface);
+  padding: 16px 16px 2px;
+  border-bottom: 1px solid transparent;
+}
 .ld-modal-body {
-  padding: 16px;
+  padding: 8px 16px 16px;
 }
 .ld-modal-head {
   display: flex;
@@ -1471,7 +1479,7 @@ button.ld-intent {
   filter: grayscale(0.7);
   box-shadow: none;
 }
-.ld-result + .ld-relic-card { margin-top: 10px; }
+
 /* narrow phones: tighter chips so both usually fit on one line */
 @media (max-width: 420px) {
   .ld-chips .ld-intent {
@@ -1637,7 +1645,7 @@ button.ld-intent {
   flex: none;
 }
 .ld-gallery {
-  min-height: min(70vh, 560px);
+  min-height: min(55vh, 440px);
 }
 .ld-gal-item p {
   margin: 4px 0 0;
@@ -1687,4 +1695,112 @@ button.ld-intent {
 .ld-gal-moves .ld-move-badge {
   background: var(--surface);
   border: 1px solid var(--line);
+}
+/* room outcomes: chips, cards and relics under the result line */
+.ld-outcome {
+  display: grid;
+  gap: 10px;
+  margin-top: 10px;
+}
+.ld-outcome .ld-modlist {
+  margin: 0;
+}
+.ld-gains {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.ld-gain {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  font-size: 14px;
+  font-weight: 700;
+}
+.ld-gain.heal {
+  color: var(--heal);
+}
+.ld-gain.hit {
+  color: var(--hp);
+}
+.ld-gain.gold {
+  color: var(--accent);
+}
+.ld-outcome-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.ld-outcome-cards .ld-card {
+  width: 84px;
+}
+/* a glass card breaking: the card cracks in two and the halves fall apart */
+.ld-shatter {
+  position: fixed;
+  z-index: 40;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  pointer-events: none;
+  animation: ld-shatter-out 2.2s ease-in forwards;
+}
+.ld-shatter b {
+  font-family: var(--disp);
+  font-size: 17px;
+  white-space: nowrap;
+  padding: 4px 14px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 20px var(--shadow-strong);
+}
+.ld-shatter-card {
+  position: relative;
+  width: 96px;
+  aspect-ratio: 4 / 5.6;
+}
+.ld-shard {
+  position: absolute;
+  inset: 0;
+}
+.ld-shard .ld-card {
+  width: 100%;
+  height: 100%;
+  box-shadow: 0 0 0 2px #bfe6ff, 0 0 24px #bfe6ff;
+}
+.ld-shard.a {
+  clip-path: polygon(0 0, 62% 0, 44% 38%, 58% 61%, 38% 100%, 0 100%);
+  animation: ld-shard-a 2.2s ease-in forwards;
+}
+.ld-shard.b {
+  clip-path: polygon(62% 0, 100% 0, 100% 100%, 38% 100%, 58% 61%, 44% 38%);
+  animation: ld-shard-b 2.2s ease-in forwards;
+}
+@keyframes ld-shard-a {
+  0%, 30% { transform: none; }
+  100% { transform: translate(-46px, 90px) rotate(-28deg); opacity: 0; }
+}
+@keyframes ld-shard-b {
+  0%, 30% { transform: none; }
+  100% { transform: translate(46px, 110px) rotate(32deg); opacity: 0; }
+}
+@keyframes ld-shatter-out {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.85); }
+  10% { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+  20%, 75% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ld-shatter,
+  .ld-shard.a,
+  .ld-shard.b {
+    animation: none;
+  }
 }

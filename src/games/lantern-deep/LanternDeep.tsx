@@ -34,6 +34,7 @@ import {
   takeRelic,
   takeRewardCard,
   type Card,
+  type Gain,
   type Fx,
   type Part,
   type Score,
@@ -58,6 +59,7 @@ export default function LanternDeep() {
   const [playing, setPlaying] = useState(false);
   const [sel, setSel] = useState<number[]>([]);
   const [floats, setFloats] = useState<Float[]>([]);
+  const [shatters, setShatters] = useState<Float[]>([]);
   const [deckTab, setDeckTab] = useState<'cards' | 'relics'>('cards');
   const [showDeck, setShowDeck] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
@@ -140,9 +142,15 @@ export default function LanternDeep() {
       window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
     }
     if (fx && fx.length) {
-      const add = fx.map((f) => ({ ...f, key: floatKey.current++ }));
+      const add = fx.filter((f) => f.kind !== 'shatter').map((f) => ({ ...f, key: floatKey.current++ }));
       setFloats((fl) => [...fl, ...add]);
       setTimeout(() => setFloats((fl) => fl.filter((f) => !add.includes(f))), 1000);
+      // A shattered glass card gets its own, longer effect over the screen.
+      const broke = fx.filter((f) => f.kind === 'shatter' && f.card).map((f) => ({ ...f, key: floatKey.current++ }));
+      if (broke.length) {
+        setShatters((sh) => [...sh, ...broke]);
+        setTimeout(() => setShatters((sh) => sh.filter((f) => !broke.includes(f))), 2200);
+      }
     }
   }
 
@@ -169,11 +177,7 @@ export default function LanternDeep() {
   if (!playing || !run) {
     return (
       <Title run={run} stats={stats} onNew={() => startNew('story')} onEndless={() => startNew('endless')} onContinue={() => setPlaying(true)} onGallery={() => setShowGallery(true)}>
-        {showGallery && (
-          <Modal title="Gallery" onClose={() => setShowGallery(false)}>
-            <Gallery run={run} />
-          </Modal>
-        )}
+        {showGallery && <Gallery run={run} onClose={() => setShowGallery(false)} />}
       </Title>
     );
   }
@@ -229,6 +233,19 @@ export default function LanternDeep() {
         </div>
       </div>
 
+      {shatters.map((f, i) => (
+        <div key={f.key} className="ld-shatter" role="status" style={{ marginTop: i * 40 }}>
+          <div className="ld-shatter-card">
+            <span className="ld-shard a">
+              <CardView card={f.card!} />
+            </span>
+            <span className="ld-shard b" aria-hidden="true">
+              <CardView card={f.card!} />
+            </span>
+          </div>
+          <b>{f.text}</b>
+        </div>
+      ))}
       {run.screen === 'map' && <MapView run={run} onEnter={(id) => act((r) => enterNode(r, id))} />}
       {run.screen === 'battle' && (
         <BattleView
@@ -286,20 +303,25 @@ export default function LanternDeep() {
       {(run.screen === 'over' || run.screen === 'won') && <EndView run={run} onNew={() => startNew(run.mode ?? 'story')} onTitle={() => setPlaying(false)} />}
 
       {showDeck && (
-        <Modal title={pile ? `Your deck · ${pile.left} of ${run.deck.length} left to draw` : `Your deck · ${run.deck.length} cards`} onClose={() => setShowDeck(false)}>
-          <div className="ld-tabs" role="tablist">
-            <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'cards'} onClick={() => setDeckTab('cards')}>
-              Cards {run.deck.length}
-            </button>
-            <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'relics'} onClick={() => setDeckTab('relics')}>
-              Relics {run.relics.length}
-            </button>
-          </div>
-          {deckTab === 'cards' ? (
+        <Modal
+          title={pile ? `Your deck · ${pile.left} of ${run.deck.length} left to draw` : `Your deck · ${run.deck.length} cards`}
+          onClose={() => setShowDeck(false)}
+          top={
             <>
-              {pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
-              <DeckGrid cards={run.deck} drawn={pile?.drawn} />
+              <div className="ld-tabs" role="tablist">
+                <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'cards'} onClick={() => setDeckTab('cards')}>
+                  Cards {run.deck.length}
+                </button>
+                <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'relics'} onClick={() => setDeckTab('relics')}>
+                  Relics {run.relics.length}
+                </button>
+              </div>
+              {deckTab === 'cards' && pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
             </>
+          }
+        >
+          {deckTab === 'cards' ? (
+            <DeckGrid cards={run.deck} drawn={pile?.drawn} />
           ) : run.relics.length ? (
             <div className="ld-relic-list">
               {run.relics.map((id) => (
@@ -323,11 +345,7 @@ export default function LanternDeep() {
           />
         </Modal>
       )}
-      {showGallery && (
-        <Modal title="Gallery" onClose={() => setShowGallery(false)}>
-          <Gallery run={run} />
-        </Modal>
-      )}
+      {showGallery && <Gallery run={run} onClose={() => setShowGallery(false)} />}
       {confirmQuit && (
         <Modal title="Menu" onClose={() => setConfirmQuit(false)}>
           <p className="ld-muted">Your run is saved on this device. You can leave and pick it up later.</p>
@@ -1268,7 +1286,7 @@ function SortSelect<T extends string>({ value, options, onChange }: { value: T; 
 }
 
 /** Every card, enhancement, relic, enemy and hand in the game, with filters. */
-function Gallery({ run }: { run: Run | null }) {
+function Gallery({ run, onClose }: { run: Run | null; onClose: () => void }) {
   const [tab, setTab] = useState<GalTab>('cards');
   const [q, setQ] = useState('');
   const [suit, setSuit] = useState<'all' | Suit>('all');
@@ -1406,7 +1424,11 @@ function Gallery({ run }: { run: Run | null }) {
   }
 
   return (
-    <div className="ld-gallery">
+    <Modal
+      title="Gallery"
+      onClose={onClose}
+      top={
+        <>
       <div className="ld-tabs ld-gal-tabs" role="tablist">
         {GAL_TABS.map(([id, label]) => (
           <button key={id} type="button" role="tab" className="ld-tab" aria-selected={tab === id} onClick={() => setTab(id)}>
@@ -1437,8 +1459,13 @@ function Gallery({ run }: { run: Run | null }) {
       <p className="ld-gal-count mono" aria-live="polite">
         {count} shown
       </p>
+        </>
+      }
+    >
+      <div className="ld-gallery">
       {count ? body : <p className="ld-muted">Nothing matches.</p>}
-    </div>
+      </div>
+    </Modal>
   );
 }
 
@@ -1579,6 +1606,45 @@ function ShopView({ run, act, onRemove }: { run: Run; act: Act; onRemove: () => 
   );
 }
 
+/** What a room gave or cost: HP and gold chips, cards (with what their enhancement does) and a relic. */
+function Outcome({ gains, cards, relic }: { gains?: Gain[]; cards?: Card[]; relic?: string }) {
+  const mods = [...new Set((cards ?? []).filter((c) => c.mod).map((c) => c.mod!))];
+  if (!gains?.length && !cards?.length && !relic) return null;
+  return (
+    <div className="ld-outcome">
+      {gains && gains.length > 0 && (
+        <div className="ld-gains mono">
+          {gains.map((g, i) => (
+            <span key={i} className={g.kind === 'gold' ? 'ld-gain gold' : g.v > 0 ? 'ld-gain heal' : 'ld-gain hit'}>
+              <Icon name={g.kind === 'gold' ? 'gold' : 'heart'} size={16} />
+              {g.v > 0 ? '+' : '−'}
+              {Math.abs(g.v)}
+              {g.kind === 'gold' ? ' gold' : g.kind === 'max' ? ' max HP' : ' HP'}
+            </span>
+          ))}
+        </div>
+      )}
+      {cards && cards.length > 0 && (
+        <div className="ld-outcome-cards">
+          {cards.map((c) => (
+            <CardView key={c.id} card={c} />
+          ))}
+        </div>
+      )}
+      {mods.length > 0 && (
+        <ul className="ld-modlist">
+          {mods.map((m) => (
+            <li key={m}>
+              <b>{MODS[m].name}:</b> {MODS[m].text}
+            </li>
+          ))}
+        </ul>
+      )}
+      {relic && <RelicCard id={relic} />}
+    </div>
+  );
+}
+
 function CampView({ run, act, onSharpen }: { run: Run; act: Act; onSharpen: () => void }) {
   const c = run.camp!;
   return (
@@ -1599,7 +1665,10 @@ function CampView({ run, act, onSharpen }: { run: Run; act: Act; onSharpen: () =
           </button>
         </div>
       ) : (
-        <p>{c.done === 'rest' ? 'You rest and feel stronger.' : 'Your card is sharper now.'}</p>
+        <>
+          <p className="ld-result">{c.done === 'rest' ? 'You rest by the fire.' : 'Your card is sharper now (+4):'}</p>
+          <Outcome gains={c.healed ? [{ kind: 'hp', v: c.healed }] : undefined} cards={c.card ? [c.card] : undefined} />
+        </>
       )}
       <div className="ld-row ld-gap">
         <button type="button" className={c.done ? 'ld-btn ld-pri' : 'ld-btn'} onClick={() => act(backToMap)}>
@@ -1628,7 +1697,7 @@ function EventView({ run, act }: { run: Run; act: Act }) {
       ) : (
         <>
           <p className="ld-result">{ev.result}</p>
-          {ev.relic && <RelicCard id={ev.relic} />}
+          <Outcome gains={ev.gains} cards={ev.cards} relic={ev.relic} />
           <div className="ld-row ld-gap">
             <button type="button" className="ld-btn ld-pri" onClick={() => act(backToMap)}>
               Continue
@@ -1706,7 +1775,8 @@ function EndView({ run, onNew, onTitle }: { run: Run; onNew: () => void; onTitle
   );
 }
 
-function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
+/** `top` stays pinned under the title while the rest scrolls (tabs, filters, notes). */
+function Modal({ title, onClose, top, children }: { title: string; onClose: () => void; top?: ReactNode; children: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const d = ref.current;
@@ -1714,15 +1784,16 @@ function Modal({ title, onClose, children }: { title: string; onClose: () => voi
   }, []);
   return (
     <dialog ref={ref} className="ld-modal" onClose={onClose} onClick={(e) => e.target === ref.current && onClose()} aria-label={title}>
-      <div className="ld-modal-body">
+      <div className="ld-modal-top">
         <div className="ld-modal-head">
           <h3>{title}</h3>
           <button type="button" className="ld-icon-btn ld-x" onClick={onClose} aria-label="Close">
             <Icon name="close" size={18} />
           </button>
         </div>
-        {children}
+        {top}
       </div>
+      <div className="ld-modal-body">{children}</div>
     </dialog>
   );
 }
