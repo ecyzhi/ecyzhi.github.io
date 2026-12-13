@@ -58,6 +58,8 @@ export interface Battle {
   discs: number;
   blk: number;
   weak: number;
+  /** Turns left of frail: Shields give 25% less block. Older saves don't have it. */
+  frail?: number;
   dim: number;
   /** Cards missing from this turn's opening hand because of dim (shown as empty slots). */
   dimmed?: number;
@@ -384,6 +386,9 @@ function startTurn(run: Run, first = false) {
   b.dim = 0;
 }
 
+/** How much of a Shield share becomes block. */
+export const SHIELD_RATE = 0.5;
+
 export interface Score {
   name: HandName;
   scoring: number[];
@@ -392,6 +397,8 @@ export interface Score {
   times: number;
   total: number;
   dmg: number;
+  /** The part of the score Shields took (half of it becomes block). */
+  shieldShare: number;
   block: number;
   heal: number;
   gold: number;
@@ -487,11 +494,13 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   const times = timesParts.reduce((t, x) => t * x.v, 1);
   const total = Math.floor(base * mult * times);
   const shields = ev.scoring.filter((c) => c.s === 'shield').length;
-  const block = Math.round((total * shields) / ev.scoring.length);
+  // Shields turn half of their share into block (less while frail); that share deals no damage.
+  const shieldShare = Math.round((total * shields) / ev.scoring.length);
+  const block = Math.round(shieldShare * SHIELD_RATE * (b && (b.frail ?? 0) > 0 ? 0.75 : 1));
   // Rune shares are spells: that part of the damage ignores enemy block.
   const runes = ev.scoring.filter((c) => c.s === 'rune').length;
   const pierce = Math.round((total * runes) / ev.scoring.length);
-  return { name: n, pierce, runes, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
+  return { name: n, pierce, runes, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - shieldShare, shieldShare, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
 }
 
 export interface Fx {
@@ -588,6 +597,7 @@ export function endTurn(run: Run): Fx[] {
     fx.push({ target: 'player', text: `+${h}`, kind: 'heal' });
   }
   if (b.weak > 0) b.weak--;
+  if ((b.frail ?? 0) > 0) b.frail!--;
   const e = b.enemy;
   const def = enemyById(e.id);
   // Enemy turn: bleed first, then its move.
@@ -607,10 +617,14 @@ export function endTurn(run: Run): Fx[] {
   if (m.heal) e.hp = Math.min(e.max, e.hp + m.heal);
   if (m.weak) b.weak += m.weak;
   if (m.dim) b.dim += m.dim;
-  if (m.atk) {
-    const per = atkOf(m, e.str - (m.str ?? 0));
+  if (m.frail) b.frail = (b.frail ?? 0) + m.frail;
+  const shredded = m.shred ? b.blk : 0;
+  if (m.shred) b.blk = 0;
+  if (m.atk || m.pierce) {
+    const per = m.atk ? atkOf(m, e.str - (m.str ?? 0)) : 0;
+    const hits = m.atk ? (m.hits ?? 1) : 0;
     let taken = 0;
-    for (let i = 0; i < (m.hits ?? 1); i++) {
+    for (let i = 0; i < hits; i++) {
       const absorbed = Math.min(b.blk, per);
       b.blk -= absorbed;
       const d = per - absorbed;
@@ -618,9 +632,15 @@ export function endTurn(run: Run): Fx[] {
       taken += d;
       if (d && has(run, 'thorn-bracer')) hitEnemy(run, 4, fx);
     }
+    if (m.pierce) {
+      run.hp = Math.max(0, run.hp - m.pierce);
+      taken += m.pierce;
+      if (has(run, 'thorn-bracer')) hitEnemy(run, 4, fx);
+    }
     fx.push({ target: 'player', text: taken ? `-${taken}` : 'blocked', kind: taken ? 'dmg' : 'info' });
-    const total = per * (m.hits ?? 1);
-    log(run, `${def.name} attacks`, { kind: 'enemy', sub: `${per}${(m.hits ?? 1) > 1 ? ` × ${m.hits}` : ''}${taken === total ? '' : taken ? `, ${total - taken} blocked` : ', all blocked'}`, dmg: taken });
+    const total = per * hits + (m.pierce ?? 0);
+    const bits = [per ? `${per}${hits > 1 ? ` × ${hits}` : ''}` : '', m.pierce ? `${m.pierce} through block` : '', shredded ? `shreds your ${shredded} block` : ''].filter(Boolean);
+    log(run, `${def.name} attacks`, { kind: 'enemy', sub: `${bits.join(', ')}${taken === total ? '' : taken ? `, ${total - taken} blocked` : ', all blocked'}`, dmg: taken });
   }
   const other: string[] = [];
   if (m.blk) other.push(`+${m.blk} block`);
@@ -628,6 +648,8 @@ export function endTurn(run: Run): Fx[] {
   if (m.heal && e.hp > hpBefore) other.push(`heals ${e.hp - hpBefore}`);
   if (m.weak) other.push(`makes you weak for ${m.weak}`);
   if (m.dim) other.push('dims your sight');
+  if (m.frail) other.push(`makes you frail for ${m.frail}`);
+  if (m.shred && !m.atk && !m.pierce) other.push(shredded ? `shreds your ${shredded} block` : 'shreds your block');
   if (other.length) log(run, def.name, { kind: 'enemy', sub: other.join(', ') });
   e.step++;
   if (run.hp <= 0) {
