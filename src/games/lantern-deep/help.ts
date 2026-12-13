@@ -6,7 +6,7 @@ export const steps = [
 ];
 export const faqs = [
   { q: 'How is a hand scored?', a: 'Score = (the hand’s base + the ranks of the cards that make the hand) × the hand’s multiplier. A pair of 7s is (4 + 7 + 7) × 2 = 36. Rune cards and many relics add to the multiplier.' },
-  { q: 'What do the suits do?', a: 'Every scoring card claims an equal share of the score. Blade, Herb and Rune shares are damage. Shield shares become block, which soaks up the enemy’s next attack. Herbs also heal 2 HP and Runes add +1 multiplier.' },
+  { q: 'What do the suits do?', a: 'Every scoring card claims an equal share of the score. Blade, Herb and Rune shares are damage. Shield shares become block, which soaks up the enemy’s next attack. Blades also add +5 to the base, Herbs heal 2 HP and Runes add +1 multiplier.' },
   { q: 'How do I know what the enemy will do?', a: 'The badge above the enemy shows its next move: how hard it will hit, whether it will block, grow stronger, or weaken you. Plan your block around it.' },
   { q: 'What are the marks on some cards?', a: 'Special cards carry a mod such as Ember (+6 base), Glass (doubles the multiplier, may shatter), Echo (scores twice), Gilded (gold), Iron (block if held), Thorn (bleed), Moon (draw) or Wild (any suit for a flush). Tap a card or open your deck to read them.' },
   { q: 'What is endless mode?', a: 'An endless run does not stop at the Hollow King. Each time he falls you rest a little and go down into a new dungeon, where every enemy has about twice the health and hits harder. Merchants there also sell +10 max HP. Your best depth is kept on the title screen.' },

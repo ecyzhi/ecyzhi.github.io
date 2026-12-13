@@ -291,6 +291,8 @@ const discsPerTurn = (run: Run) => 2 + (has(run, 'old-map') ? 1 : 0);
 
 /** Endless scaling per dungeon cleared: enemy HP ×ENDLESS_HP each time, and +strength (added to every hit). */
 export const ENDLESS = { hp: 2.2, str: 10 };
+/** Enemy HP is ×1.12 on top of data.ts, since Blades add +5 base (keeps bot wins near 80%). */
+const ENEMY_HP = 1.12;
 
 function startBattle(run: Run, enemyId: string) {
   const def = enemyById(enemyId);
@@ -298,7 +300,7 @@ function startBattle(run: Run, enemyId: string) {
   const d = depthOf(run);
   // Endless: each dungeon cleared makes every enemy tougher and hit harder.
   const scale = (def.tier === 'boss' ? 1 : 1 + 0.1 * (floor - 1)) * ENDLESS.hp ** d;
-  const hp = Math.round(def.hp * scale);
+  const hp = Math.round(def.hp * scale * ENEMY_HP);
   const str = (def.tier === 'boss' ? 0 : Math.floor((floor - 1) / 4)) + ENDLESS.str * d;
   run.battle = {
     enemy: { id: def.id, hp, max: hp, blk: 0, str, bleed: 0, step: 0 },
@@ -400,6 +402,9 @@ export function evaluate(cards: Card[]): { name: HandName; scoring: Card[] } | n
   return { name: 'High card', scoring: [cards.reduce((a, c) => (c.r > a.r ? c : a))] };
 }
 
+/** Base each scoring Blade card adds, its edge over the other suits. */
+export const BLADE_BASE = 5;
+
 /** Works out what playing these cards would do, without changing anything. */
 export function scoreHand(run: Run, cards: Card[]): Score | null {
   const ev = evaluate(cards);
@@ -425,6 +430,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
     for (let i = 0; i < reps; i++) {
       baseParts.push({ v: c.r, label: '' });
       if (c.bonus) add(baseParts, c.bonus, 'Sharpened');
+      if (c.s === 'blade') add(baseParts, BLADE_BASE, 'Blade');
       if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Ember Charm');
       if (c.s === 'rune') runes++;
       if (c.s === 'herb') heal += has(run, 'herb-pouch') ? 4 : 2;

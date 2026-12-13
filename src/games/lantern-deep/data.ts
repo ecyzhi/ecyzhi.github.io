@@ -5,7 +5,7 @@ export type Suit = 'blade' | 'shield' | 'herb' | 'rune';
 export type Mod = 'ember' | 'glass' | 'echo' | 'gilded' | 'iron' | 'thorn' | 'moon' | 'wild';
 
 export const SUITS: { id: Suit; name: string; text: string }[] = [
-  { id: 'blade', name: 'Blade', text: 'Its share of the score is damage.' },
+  { id: 'blade', name: 'Blade', text: 'Deals damage and adds +5 to the base.' },
   { id: 'shield', name: 'Shield', text: 'Its share of the score becomes block.' },
   { id: 'herb', name: 'Herb', text: 'Deals damage and heals 2 HP.' },
   { id: 'rune', name: 'Rune', text: 'Deals damage and adds +1 multiplier.' },
