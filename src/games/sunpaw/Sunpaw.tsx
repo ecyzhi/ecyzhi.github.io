@@ -968,7 +968,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
                 ))}
               </tbody>
             </table>
-            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Claw among them. Score = base × multiplier. Each scoring Box turns its share of the score into block; the rest is damage, and Star shares ignore the enemy’s block.</p>
+            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Claw among them. Score = base × multiplier. Each scoring Leaf turns its share of the score into block; the rest is damage, and Star shares ignore the enemy’s block.</p>
             <div className="ld-suits ld-gap">
               {SUITS.map((s) => (
                 <div key={s.id} className={`s-${s.id}`}>
@@ -1148,15 +1148,15 @@ function Breakdown({ s }: { s: Score }) {
         <dd>
           {s.shields === 0 ? (
             <>
-              no Boxes, so all {s.total} is <b className="hit">damage</b>
+              no Leaves, so all {s.total} is <b className="hit">damage</b>
             </>
           ) : s.shields === s.cards ? (
             <>
-              all Boxes, so all {s.total} is <b className="blk">block</b>
+              all Leaves, so all {s.total} is <b className="blk">block</b>
             </>
           ) : (
             <>
-              {s.shields} of {s.cards} cards are Boxes: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
+              {s.shields} of {s.cards} cards are Leaves: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
               <b className="hit">{s.dmg} damage</b>
             </>
           )}

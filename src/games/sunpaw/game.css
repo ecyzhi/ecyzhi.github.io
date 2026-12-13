@@ -3,7 +3,7 @@
 
 .ld {
   --blade: #ff8a80;
-  --shield: #8db8ff;
+  --shield: #6fd6b0;
   --herb: #ffb347;
   --rune: #cfa2ff;
   --hp: #ff6b5b;
@@ -16,7 +16,7 @@
 }
 :root[data-theme='light'] .ld {
   --blade: #b4232f;
-  --shield: #1f5fae;
+  --shield: #1f7a5c;
   --herb: #a35c00;
   --rune: #7a3fb0;
   --hp: #c2362b;

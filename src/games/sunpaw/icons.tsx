@@ -2,8 +2,8 @@
 // currentColor so they follow the theme.
 
 const P: Record<string, string> = {
-  blade: 'M7 3c2.5 6 2.5 12-1 18M12.5 3c2.5 6 2.5 12-1 18M18 3c2.5 6 2.5 12-1 18',
-  shield: 'M3 8l9-4 9 4v11l-9 3-9-3zM3 8l9 4 9-4M12 12v10',
+  blade: 'M12 12c-3.3 0-6 3.4-6 6.2 0 1.8 1.4 2.3 2.8 2.3 1.3 0 2-.8 3.2-.8s1.9.8 3.2.8c1.4 0 2.8-.5 2.8-2.3 0-2.8-2.7-6.2-6-6.2zM3 10a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM17 10a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM7 5a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM13 5a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0z',
+  shield: 'M12 2C6 6 4 11 6 16c1.5 3.5 4 5 6 6 2-1 4.5-2.5 6-6 2-5 0-10-6-14zM12 6v16M12 11l-3-2M12 11l3-2M12 15l-4-2.5M12 15l4-2.5',
   herb: 'M7 7h10l1 3v8a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3v-8zM8 4h8v3H8zM9 13c1 1.5 2 1.5 3 0s2-1.5 3 0',
   rune: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z',
   fight: 'M12 12c-3.3 0-6 3.4-6 6.2 0 1.8 1.4 2.3 2.8 2.3 1.3 0 2-.8 3.2-.8s1.9.8 3.2.8c1.4 0 2.8-.5 2.8-2.3 0-2.8-2.7-6.2-6-6.2zM3 10a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM17 10a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM7 5a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM13 5a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0z',
@@ -33,7 +33,7 @@ const P: Record<string, string> = {
   drop: 'M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z',
   drum: 'M4 8c0-2 4-3 8-3s8 1 8 3v8c0 2-4 3-8 3s-8-1-8-3zM4 8c0 2 4 3 8 3s8-1 8-3M8 3l3 6M16 3l-3 6',
   atk: 'M7 3c2.5 6 2.5 12-1 18M12.5 3c2.5 6 2.5 12-1 18M18 3c2.5 6 2.5 12-1 18',
-  blk: 'M3 8l9-4 9 4v11l-9 3-9-3zM3 8l9 4 9-4M12 12v10',
+  blk: 'M12 2C6 6 4 11 6 16c1.5 3.5 4 5 6 6 2-1 4.5-2.5 6-6 2-5 0-10-6-14zM12 6v16M12 11l-3-2M12 11l3-2M12 15l-4-2.5M12 15l4-2.5',
   str: 'M12 20V4M6 10l6-6 6 6',
   weak: 'M12 4v16M6 14l6 6 6-6',
   dim: 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z',
@@ -51,7 +51,7 @@ const P: Record<string, string> = {
   shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
 };
 
-const FILLED = new Set(['shield', 'herb', 'rune', 'fight']);
+const FILLED = new Set(['blade', 'shield', 'herb', 'rune', 'fight', 'blk']);
 
 export function Icon({ name, size = 18, title }: { name: string; size?: number; title?: string }) {
   const d = P[name] ?? P.rune;

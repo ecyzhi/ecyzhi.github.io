@@ -6,7 +6,7 @@ export type Mod = 'ember' | 'glass' | 'echo' | 'gilded' | 'iron' | 'thorn' | 'mo
 
 export const SUITS: { id: Suit; name: string; text: string }[] = [
   { id: 'blade', name: 'Claw', text: 'Deals damage and adds +1 multiplier.' },
-  { id: 'shield', name: 'Box', text: 'Its share of the score becomes block.' },
+  { id: 'shield', name: 'Leaf', text: 'Hide behind a big leaf: its share of the score becomes block.' },
   { id: 'herb', name: 'Honey', text: 'Deals damage and heals 2 HP.' },
   { id: 'rune', name: 'Star', text: 'Magic: its share of the damage ignores enemy block.' },
 ];
@@ -59,7 +59,7 @@ export const RELICS: RelicDef[] = [
   { id: 'whetstone', name: 'Scratching Post', text: '+2 multiplier on Pair, Two pair and Full house.', rarity: 'common', icon: 'stone' },
   { id: 'ember-charm', name: 'Sunny Sill', text: 'Claw cards add +3 to the base when they score.', rarity: 'common', icon: 'sun' },
   { id: 'hearth-stone', name: 'Warm Blanket', text: 'Heal 3 HP at the end of each turn.', rarity: 'common', icon: 'hearth' },
-  { id: 'tower-plate', name: 'Cardboard Fort', text: 'Start each fight with 12 block.', rarity: 'common', icon: 'shield' },
+  { id: 'tower-plate', name: 'Leafy Den', text: 'Start each fight with 12 block.', rarity: 'common', icon: 'shield' },
   { id: 'herb-pouch', name: 'Honey Dipper', text: 'Honey cards heal 2 more.', rarity: 'common', icon: 'leaf' },
   { id: 'lucky-coin', name: 'Lucky Bell', text: 'Gain 8 more gold after each fight.', rarity: 'common', icon: 'coin' },
   { id: 'straight-arrow', name: 'Shooting Star', text: '+12 to the base on a Straight.', rarity: 'common', icon: 'arrow' },
