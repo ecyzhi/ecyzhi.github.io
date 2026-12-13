@@ -5,10 +5,10 @@ export type Suit = 'blade' | 'shield' | 'herb' | 'rune';
 export type Mod = 'ember' | 'glass' | 'echo' | 'gilded' | 'iron' | 'thorn' | 'moon' | 'wild';
 
 export const SUITS: { id: Suit; name: string; text: string }[] = [
-  { id: 'blade', name: 'Claw', text: 'Deals damage and adds +1 multiplier.' },
-  { id: 'shield', name: 'Box', text: 'Its share of the score becomes block.' },
-  { id: 'herb', name: 'Honey', text: 'Deals damage and heals 2 HP.' },
-  { id: 'rune', name: 'Star', text: 'Magic: its share of the damage ignores enemy block.' },
+  { id: 'blade', name: 'Blade', text: 'Deals damage and adds +1 multiplier.' },
+  { id: 'shield', name: 'Shield', text: 'Its share of the score becomes block.' },
+  { id: 'herb', name: 'Herb', text: 'Deals damage and heals 2 HP.' },
+  { id: 'rune', name: 'Rune', text: 'A spell: its share of the damage ignores enemy block.' },
 ];
 
 export type HandName =
@@ -57,15 +57,15 @@ export interface RelicDef {
 
 export const RELICS: RelicDef[] = [
   { id: 'whetstone', name: 'Scratching Post', text: '+2 multiplier on Pair, Two pair and Full house.', rarity: 'common', icon: 'stone' },
-  { id: 'ember-charm', name: 'Sunny Sill', text: 'Claw cards add +3 to the base when they score.', rarity: 'common', icon: 'sun' },
+  { id: 'ember-charm', name: 'Sunny Sill', text: 'Blade cards add +3 to the base when they score.', rarity: 'common', icon: 'sun' },
   { id: 'hearth-stone', name: 'Warm Blanket', text: 'Heal 3 HP at the end of each turn.', rarity: 'common', icon: 'hearth' },
-  { id: 'tower-plate', name: 'Cardboard Fort', text: 'Start each fight with 12 block.', rarity: 'common', icon: 'shield' },
-  { id: 'herb-pouch', name: 'Honey Dipper', text: 'Honey cards heal 2 more.', rarity: 'common', icon: 'leaf' },
+  { id: 'tower-plate', name: 'Pillow Fort', text: 'Start each fight with 12 block.', rarity: 'common', icon: 'shield' },
+  { id: 'herb-pouch', name: 'Herb Pouch', text: 'Herb cards heal 2 more.', rarity: 'common', icon: 'leaf' },
   { id: 'lucky-coin', name: 'Lucky Bell', text: 'Gain 8 more gold after each fight.', rarity: 'common', icon: 'coin' },
   { id: 'straight-arrow', name: 'Shooting Star', text: '+12 to the base on a Straight.', rarity: 'common', icon: 'arrow' },
   { id: 'twin-fangs', name: 'Twin Mice', text: '+4 multiplier on Two pair.', rarity: 'common', icon: 'fang' },
   { id: 'triple-crown', name: 'Yarn Crown', text: '+3 multiplier on Three of a kind and Four of a kind.', rarity: 'uncommon', icon: 'crown' },
-  { id: 'rune-lens', name: 'Sharp Claws', text: 'Claw cards add +2 multiplier instead of +1.', rarity: 'uncommon', icon: 'blade' },
+  { id: 'rune-lens', name: 'Sharp Claws', text: 'Blade cards add +2 multiplier instead of +1.', rarity: 'uncommon', icon: 'blade' },
   { id: 'old-map', name: 'Mouse Map', text: '+1 discard each turn.', rarity: 'uncommon', icon: 'map' },
   { id: 'colour-banner', name: 'Rainbow Ribbon', text: 'Flushes score ×1.5.', rarity: 'uncommon', icon: 'flag' },
   { id: 'glow-moss', name: 'Firefly Jar', text: 'High card scores ×3.', rarity: 'uncommon', icon: 'moss' },
@@ -103,7 +103,7 @@ export interface EnemyDef {
 
 export const ENEMIES: EnemyDef[] = [
   { id: 'bog-wight', name: 'Grumpy Toad', hp: 350, tier: 'easy', text: 'Puffs up big and hard to hurt.', moves: [{ atk: 26 }, { blk: 45, atk: 16 }, { atk: 39 }] },
-  { id: 'lantern-moth', name: 'Lamp Moth', hp: 260, tier: 'easy', text: 'Loves your lantern a bit too much. Dims your next hand.', moves: [{ dim: 1, atk: 13 }, { atk: 23 }, { atk: 23 }] },
+  { id: 'lantern-moth', name: 'Dusty Moth', hp: 260, tier: 'easy', text: 'Flutters dust in your eyes. Dims your next hand.', moves: [{ dim: 1, atk: 13 }, { atk: 23 }, { atk: 23 }] },
   { id: 'cave-bats', name: 'Bat Trio', hp: 220, tier: 'easy', text: 'Three tiny bats, many tiny nibbles.', moves: [{ atk: 8, hits: 3 }, { weak: 2 }, { atk: 8, hits: 4 }] },
   { id: 'ash-hound', name: 'Yappy Pup', hp: 300, tier: 'easy', text: 'Gets more excited the longer it barks.', moves: [{ atk: 10, hits: 2 }, { str: 2, atk: 13 }, { atk: 26 }] },
   { id: 'mire-troll', name: 'Snapping Turtle', hp: 540, tier: 'normal', text: 'Slow, heavy, and hides in its shell.', moves: [{ atk: 36 }, { blk: 60, heal: 30 }, { atk: 52 }] },

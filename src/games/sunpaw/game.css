@@ -4,8 +4,8 @@
 .ld {
   --blade: #ff8a80;
   --shield: #8db8ff;
-  --herb: #ffb347;
-  --rune: #cfa2ff;
+  --herb: #8fdc95;
+  --rune: #ffb347;
   --hp: #ff6b5b;
   --blk: #8db8ff;
   --heal: #8fdc95;
@@ -17,8 +17,8 @@
 :root[data-theme='light'] .ld {
   --blade: #b4232f;
   --shield: #1f5fae;
-  --herb: #a35c00;
-  --rune: #7a3fb0;
+  --herb: #2f7d3a;
+  --rune: #a85600;
   --hp: #c2362b;
   --blk: #1f5fae;
   --heal: #2f7d3a;

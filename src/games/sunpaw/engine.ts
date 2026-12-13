@@ -451,7 +451,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
       if (c.mod === 'moon') draw += 1;
     }
   }
-  if (blades) multParts.push({ v: blades * (has(run, 'rune-lens') ? 2 : 1), label: blades > 1 ? `${blades} Claws` : 'Claw' });
+  if (blades) multParts.push({ v: blades * (has(run, 'rune-lens') ? 2 : 1), label: blades > 1 ? `${blades} Blades` : 'Blade' });
   const n = ev.name;
   if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Scratching Post' });
   if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Mice' });
@@ -790,7 +790,7 @@ export const EVENTS: EventDef[] = [
           if (!id) return 'The frog just croaks.';
           takeRelic(r, id);
           if (r.event) r.event.relic = id;
-          return 'The frog hands you a trinket:';
+          return 'The frog hands you a relic:';
         },
       },
       { label: 'Walk on', run: () => 'You leave the well behind.' },

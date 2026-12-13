@@ -49,16 +49,10 @@ export function PlayerSprite() {
       <ellipse cx="54" cy="157" rx="12" ry="6.5" fill={fur} />
       <ellipse cx="90" cy="157" rx="12" ry="6.5" fill={fur} />
       <path d="M48 157 v-3 M53 158 v-3 M58 157 v-3 M85 157 v-3 M90 158 v-3 M95 157 v-3" stroke={muzzle} strokeWidth="1.8" strokeLinecap="round" />
-      {/* lantern arm and lantern */}
-      <path d="M96 118 Q108 112 112 104" stroke={fur} strokeWidth="12" fill="none" strokeLinecap="round" />
-      <circle cx="112" cy="104" r="7" fill={fur} />
-      <path d="M118 96 v10" stroke="#7d5c00" strokeWidth="2" />
-      <circle cx="124" cy="124" r="22" fill="#ffe14d" opacity=".18" />
-      <rect x="114" y="108" width="20" height="26" rx="6" fill="#ffe14d" />
-      <rect x="114" y="108" width="20" height="26" rx="6" fill="none" stroke="#7d5c00" strokeWidth="2.2" />
-      <path d="M124 115 q-4 6 0 12 q4 -6 0 -12z" fill="#fff6c4" />
-      <path d="M112 107 h24 M112 135 h24" stroke="#7d5c00" strokeWidth="3" strokeLinecap="round" />
-      <path d="M118 107 Q124 98 130 107" stroke="#7d5c00" strokeWidth="2" fill="none" />
+      {/* a little paw waving hello */}
+      <path d="M98 116 Q110 106 112 94" stroke={fur} strokeWidth="12" fill="none" strokeLinecap="round" />
+      <circle cx="112" cy="92" r="7.5" fill={fur} />
+      <circle cx="112" cy="93" r="3.2" fill={muzzle} />
       {/* head */}
       <circle cx="42" cy="54" r="13" fill={fur} />
       <circle cx="102" cy="54" r="13" fill={fur} />

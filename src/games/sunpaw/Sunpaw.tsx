@@ -313,7 +313,7 @@ export default function Sunpaw() {
                   Cards {run.deck.length}
                 </button>
                 <button type="button" role="tab" className="ld-tab" aria-selected={deckTab === 'relics'} onClick={() => setDeckTab('relics')}>
-                  Trinkets {run.relics.length}
+                  Relics {run.relics.length}
                 </button>
               </div>
               {deckTab === 'cards' && pile && <p className="ld-muted">Faded cards are in your hand or already used. When the draw pile runs out, they’re shuffled back in.</p>}
@@ -329,7 +329,7 @@ export default function Sunpaw() {
               ))}
             </div>
           ) : (
-            <p className="ld-muted">No trinkets yet. Elites, honey pots, the peddler and some curious spots give them.</p>
+            <p className="ld-muted">No relics yet. Elites, honey pots, the peddler and some curious spots give them.</p>
           )}
         </Modal>
       )}
@@ -360,7 +360,7 @@ export default function Sunpaw() {
             <Icon name="deck" size={17} />
             <span>
               <b>Gallery</b>
-              <span className="ld-muted">Every card, enhancement, trinket, enemy and hand</span>
+              <span className="ld-muted">Every card, enhancement, relic, enemy and hand</span>
             </span>
           </button>
           <details className="ld-help">
@@ -613,7 +613,7 @@ const STATUS_TEXT: Record<string, string> = {
   strength: 'Adds this much damage to every hit, for the rest of the fight. It stacks.',
   bleed: 'Takes this much damage at the start of its turn, then bleed drops by 1.',
   weak: 'Your hands score ×0.75 for this many more turns.',
-  dim: 'Your lantern is dim: you hold 1 fewer card next turn.',
+  dim: 'Your eyes are dusty: you hold 1 fewer card next turn.',
 };
 
 function describeIntent(m: Intent, str: number) {
@@ -628,7 +628,7 @@ function describeMove(m: Intent, str: number) {
   if (m.str) out.push(`gain ${m.str} strength`);
   if (m.heal) out.push(`heal ${m.heal}`);
   if (m.weak) out.push(`make you weak for ${m.weak} turns (score ×0.75)`);
-  if (m.dim) out.push('dim your lantern (draw 1 fewer card)');
+  if (m.dim) out.push('dim your sight (draw 1 fewer card)');
   const text = out.join(', ');
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
@@ -968,7 +968,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
                 ))}
               </tbody>
             </table>
-            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Claw among them. Score = base × multiplier. Each scoring Box turns its share of the score into block; the rest is damage, and Star shares ignore the enemy’s block.</p>
+            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Blade among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage, and Rune shares ignore the enemy’s block.</p>
             <div className="ld-suits ld-gap">
               {SUITS.map((s) => (
                 <div key={s.id} className={`s-${s.id}`}>
@@ -1148,15 +1148,15 @@ function Breakdown({ s }: { s: Score }) {
         <dd>
           {s.shields === 0 ? (
             <>
-              no Boxes, so all {s.total} is <b className="hit">damage</b>
+              no Shields, so all {s.total} is <b className="hit">damage</b>
             </>
           ) : s.shields === s.cards ? (
             <>
-              all Boxes, so all {s.total} is <b className="blk">block</b>
+              all Shields, so all {s.total} is <b className="blk">block</b>
             </>
           ) : (
             <>
-              {s.shields} of {s.cards} cards are Boxes: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
+              {s.shields} of {s.cards} cards are Shields: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
               <b className="hit">{s.dmg} damage</b>
             </>
           )}
@@ -1166,7 +1166,7 @@ function Breakdown({ s }: { s: Score }) {
         <div>
           <dt>Pierce</dt>
           <dd>
-            {s.runes} of {s.cards} cards are Stars: {s.total} × {s.runes}/{s.cards} = <b className="hit">{s.pierce} damage</b> ignores the enemy’s block
+            {s.runes} of {s.cards} cards are Runes: {s.total} × {s.runes}/{s.cards} = <b className="hit">{s.pierce} damage</b> ignores the enemy’s block
           </dd>
         </div>
       )}
@@ -1174,7 +1174,7 @@ function Breakdown({ s }: { s: Score }) {
         <div>
           <dt>Heal</dt>
           <dd>
-            {s.herbs} Honey = <b className="heal">+{s.heal} HP</b>
+            {s.herbs} Herb{s.herbs > 1 ? 's' : ''} = <b className="heal">+{s.heal} HP</b>
           </dd>
         </div>
       )}
@@ -1252,7 +1252,7 @@ type GalTab = 'cards' | 'mods' | 'relics' | 'enemies' | 'hands';
 const GAL_TABS: [GalTab, string][] = [
   ['cards', 'Cards'],
   ['mods', 'Enhancements'],
-  ['relics', 'Trinkets'],
+  ['relics', 'Relics'],
   ['enemies', 'Enemies'],
   ['hands', 'Hands'],
 ];
@@ -1285,7 +1285,7 @@ function SortSelect<T extends string>({ value, options, onChange }: { value: T; 
   );
 }
 
-/** Every card, enhancement, trinket, enemy and hand in the game, with filters. */
+/** Every card, enhancement, relic, enemy and hand in the game, with filters. */
 function Gallery({ run, onClose }: { run: Run | null; onClose: () => void }) {
   const [tab, setTab] = useState<GalTab>('cards');
   const [q, setQ] = useState('');
@@ -1504,7 +1504,7 @@ function RewardView({ run, act }: { run: Run; act: Act }) {
       </p>
       {rw.relic && (
         <>
-          <h4>Trinket</h4>
+          <h4>Relic</h4>
           <RelicCard id={rw.relic}>
             <button type="button" className="ld-btn ld-pri" disabled={rw.relicTaken} onClick={() => act((r) => { takeRelic(r, rw.relic!); r.reward!.relicTaken = true; })}>
               {rw.relicTaken ? 'Taken' : 'Take'}
@@ -1571,7 +1571,7 @@ function ShopView({ run, act, onRemove }: { run: Run; act: Act; onRemove: () => 
           ) : null,
         )}
       </div>
-      <h4>Trinkets</h4>
+      <h4>Relics</h4>
       <div className="ld-relic-list">
         {s.items.map((it, i) =>
           it.relic ? (
@@ -1759,7 +1759,7 @@ function EndView({ run, onNew, onTitle }: { run: Run; onNew: () => void; onTitle
           <dd>{run.deck.length}</dd>
         </div>
         <div>
-          <dt>trinkets</dt>
+          <dt>relics</dt>
           <dd>{run.relics.length}</dd>
         </div>
       </dl>
