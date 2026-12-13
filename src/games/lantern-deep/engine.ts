@@ -15,6 +15,12 @@ import {
   type Suit,
 } from './data';
 
+/** A change to HP, max HP or gold, shown as a chip. */
+export interface Gain {
+  kind: 'hp' | 'max' | 'gold';
+  v: number;
+}
+
 export interface Card {
   id: number;
   s: Suit;
@@ -108,9 +114,16 @@ export interface Run {
   battle?: Battle;
   reward?: Reward;
   shop?: Shop;
-  event?: { id: string; result?: string; /** Relic the event gave, shown as a card. */ relic?: string };
+  event?: {
+    id: string;
+    result?: string;
+    /** What the choice gave or cost, shown as cards and icon chips under the result. */
+    relic?: string;
+    cards?: Card[];
+    gains?: Gain[];
+  };
   treasure?: { relic: string | null; taken: boolean };
-  camp?: { done: string | null };
+  camp?: { done: string | null; healed?: number; card?: Card };
   log: string[];
   fights: number;
   best: number;
@@ -464,7 +477,9 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
 export interface Fx {
   target: 'player' | 'enemy';
   text: string;
-  kind: 'dmg' | 'blk' | 'heal' | 'info';
+  kind: 'dmg' | 'blk' | 'heal' | 'info' | 'shatter';
+  /** The card a 'shatter' effect breaks. */
+  card?: Card;
 }
 
 /** `pierce` is extra damage that skips block (Rune shares). */
@@ -503,6 +518,7 @@ export function playHand(run: Run, ids: number[]): Fx[] {
     if (c.mod === 'glass' && sc.scoring.includes(c.id) && rand(run) < 0.25) {
       run.deck = run.deck.filter((d) => d.id !== c.id);
       log(run, `Your glass ${c.r} shattered.`);
+      fx.push({ target: 'player', text: `Glass ${c.r} shattered`, kind: 'shatter', card: { ...c } });
     } else b.disc.push(c);
   }
   refill(run);
@@ -709,7 +725,9 @@ export const restAmount = (run: Run) => Math.round(run.max * 0.3);
 
 export function rest(run: Run) {
   if (!run.camp || run.camp.done) return;
+  const before = run.hp;
   run.hp = Math.min(run.max, run.hp + restAmount(run));
+  run.camp.healed = run.hp - before;
   run.camp.done = 'rest';
 }
 
@@ -717,6 +735,7 @@ export function sharpen(run: Run, id: number) {
   if (!run.camp || run.camp.done) return;
   const c = run.deck.find((d) => d.id === id);
   if (c) c.bonus += 4;
+  if (c) run.camp.card = { ...c };
   run.camp.done = 'sharpen';
 }
 
@@ -743,6 +762,18 @@ export interface EventDef {
   options: { label: string; can?: (run: Run) => boolean; run: (run: Run) => string }[];
 }
 
+/** Record what an event did, for the result screen. */
+function note(r: Run, extra: { cards?: Card[]; gains?: Gain[] }) {
+  if (!r.event) return;
+  if (extra.cards) r.event.cards = extra.cards.map((c) => ({ ...c }));
+  if (extra.gains) r.event.gains = extra.gains.filter((g) => g.v !== 0);
+}
+function heal(r: Run, n: number) {
+  const before = r.hp;
+  r.hp = Math.min(r.max, r.hp + n);
+  return r.hp - before;
+}
+
 export const EVENTS: EventDef[] = [
   {
     id: 'well',
@@ -754,6 +785,7 @@ export const EVENTS: EventDef[] = [
         can: (r) => r.gold >= 30,
         run: (r) => {
           r.gold -= 30;
+          note(r, { gains: [{ kind: 'gold', v: -30 }] });
           const id = randomRelic(r, rand(r) < 0.5 ? 'common' : 'uncommon');
           if (!id) return 'The well stays silent.';
           takeRelic(r, id);
@@ -776,7 +808,8 @@ export const EVENTS: EventDef[] = [
           r.hp -= 8;
           const picked = shuffle(r, r.deck.slice()).slice(0, 2);
           picked.forEach((c) => (c.bonus += 4));
-          return `Sharpened: ${picked.map((c) => `${c.r} of ${c.s}`).join(' and ')}.`;
+          note(r, { cards: picked, gains: [{ kind: 'hp', v: -8 }] });
+          return 'The altar drinks. Two cards are sharper (+4 each):';
         },
       },
       { label: 'Leave it', run: () => 'You keep your blood.' },
@@ -790,7 +823,7 @@ export const EVENTS: EventDef[] = [
       {
         label: 'Accept healing (+20 HP)',
         run: (r) => {
-          r.hp = Math.min(r.max, r.hp + 20);
+          note(r, { gains: [{ kind: 'hp', v: heal(r, 20) }] });
           return 'You feel steadier.';
         },
       },
@@ -798,6 +831,7 @@ export const EVENTS: EventDef[] = [
         label: 'Take the purse (+35 gold)',
         run: (r) => {
           r.gold += 35;
+          note(r, { gains: [{ kind: 'gold', v: 35 }] });
           return 'The purse is heavier than it looks.';
         },
       },
@@ -814,9 +848,11 @@ export const EVENTS: EventDef[] = [
         run: (r) => {
           if (rand(r) < 0.5) {
             r.gold += 70;
+            note(r, { gains: [{ kind: 'gold', v: 70 }] });
             return 'You win. The ghost tips its hat.';
           }
           r.hp -= 10;
+          note(r, { gains: [{ kind: 'hp', v: -10 }] });
           return 'You lose. The ghost’s cards cut like knives.';
         },
       },
@@ -835,13 +871,14 @@ export const EVENTS: EventDef[] = [
           if (!plain.length) return 'Every card already carries a mark.';
           const c = pick(r, plain);
           c.mod = pick(r, MOD_LIST);
-          return `Your ${c.r} of ${c.s} is now ${c.mod}.`;
+          note(r, { cards: [c] });
+          return 'The coals flare. One of your cards takes the mark:';
         },
       },
       {
         label: 'Rest by the coals (+12 HP)',
         run: (r) => {
-          r.hp = Math.min(r.max, r.hp + 12);
+          note(r, { gains: [{ kind: 'hp', v: heal(r, 12) }] });
           return 'The warmth helps.';
         },
       },
@@ -859,7 +896,8 @@ export const EVENTS: EventDef[] = [
           r.hp -= 5;
           const c = randomCard(r, 1);
           addCard(r, c);
-          return `You find a ${c.r} of ${c.s} (${c.mod}). Something bit you.`;
+          note(r, { cards: [c], gains: [{ kind: 'hp', v: -5 }] });
+          return 'Something bites you, but you find a card:';
         },
       },
       { label: 'Let them rest', run: () => 'You bow your head and move on.' },
