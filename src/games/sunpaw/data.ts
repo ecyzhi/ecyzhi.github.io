@@ -6,7 +6,7 @@ export type Mod = 'ember' | 'glass' | 'echo' | 'gilded' | 'iron' | 'thorn' | 'mo
 
 export const SUITS: { id: Suit; name: string; text: string }[] = [
   { id: 'blade', name: 'Blade', text: 'Deals damage and adds +1 multiplier.' },
-  { id: 'shield', name: 'Shield', text: 'Its share of the score becomes block.' },
+  { id: 'shield', name: 'Shield', text: 'Half of its share of the score becomes block.' },
   { id: 'herb', name: 'Herb', text: 'Deals damage and heals 2 HP.' },
   { id: 'rune', name: 'Rune', text: 'A spell: its share of the damage ignores enemy block.' },
 ];
@@ -42,7 +42,7 @@ export const MODS: Record<Mod, { name: string; text: string }> = {
   gilded: { name: 'Gilded', text: '+3 gold when it scores.' },
   iron: { name: 'Iron', text: '+5 block at the end of your turn if it is still in your hand.' },
   thorn: { name: 'Thorn', text: 'Gives the enemy 3 bleed when it scores.' },
-  moon: { name: 'Moon', text: 'Draw 1 more card when it scores.' },
+  moon: { name: 'Moon', text: 'Draw 1 more card when it scores. You can hold at most 10 cards; extra draws are lost.' },
   wild: { name: 'Wild', text: 'Counts as every suit for a flush.' },
 };
 
@@ -89,6 +89,12 @@ export interface Intent {
   weak?: number;
   dim?: number;
   heal?: number;
+  /** Extra damage that ignores your block. */
+  pierce?: number;
+  /** Removes all your block before it attacks. */
+  shred?: number;
+  /** Your Shields give 25% less block for this many turns. */
+  frail?: number;
 }
 
 export type EnemyTier = 'easy' | 'normal' | 'elite' | 'boss';
@@ -105,13 +111,13 @@ export const ENEMIES: EnemyDef[] = [
   { id: 'bog-wight', name: 'Grumpy Toad', hp: 350, tier: 'easy', text: 'Puffs up big and hard to hurt.', moves: [{ atk: 26 }, { blk: 45, atk: 16 }, { atk: 39 }] },
   { id: 'lantern-moth', name: 'Dusty Moth', hp: 260, tier: 'easy', text: 'Flutters dust in your eyes. Dims your next hand.', moves: [{ dim: 1, atk: 13 }, { atk: 23 }, { atk: 23 }] },
   { id: 'cave-bats', name: 'Bat Trio', hp: 220, tier: 'easy', text: 'Three tiny bats, many tiny nibbles.', moves: [{ atk: 8, hits: 3 }, { weak: 2 }, { atk: 8, hits: 4 }] },
-  { id: 'ash-hound', name: 'Yappy Pup', hp: 300, tier: 'easy', text: 'Gets more excited the longer it barks.', moves: [{ atk: 10, hits: 2 }, { str: 2, atk: 13 }, { atk: 26 }] },
-  { id: 'mire-troll', name: 'Snapping Turtle', hp: 540, tier: 'normal', text: 'Slow, heavy, and hides in its shell.', moves: [{ atk: 36 }, { blk: 60, heal: 30 }, { atk: 52 }] },
-  { id: 'rust-sentinel', name: 'Hedgehog Guard', hp: 460, tier: 'normal', text: 'Curls into a spiky ball and will not let you pass.', moves: [{ blk: 66 }, { atk: 31, str: 1 }, { atk: 16, hits: 2 }] },
-  { id: 'spore-witch', name: 'Sneezy Skunk', hp: 380, tier: 'normal', text: 'One whiff and your paws feel weak.', moves: [{ weak: 2, atk: 16 }, { atk: 29 }, { heal: 42, blk: 30 }] },
-  { id: 'barrow-ogre', name: 'Big Badger', hp: 830, tier: 'elite', text: 'Elite. Hits hard and gets grumpier.', moves: [{ atk: 40 }, { blk: 72, str: 3 }, { atk: 21, hits: 2 }] },
-  { id: 'mirror-wraith', name: 'Magpie Thief', hp: 700, tier: 'elite', text: 'Elite. Dazzles you, then pecks many times.', moves: [{ weak: 2, atk: 23 }, { atk: 13, hits: 3 }, { blk: 60, dim: 1 }] },
-  { id: 'hollow-king', name: 'The Rat King', hp: 1660, tier: 'boss', text: 'Boss. He stole the town’s honey and hid it at the bottom of the sewers.', moves: [{ atk: 36, blk: 42 }, { atk: 16, hits: 3 }, { str: 3, blk: 90 }, { atk: 73 }, { weak: 2, dim: 1, atk: 21 }] },
+  { id: 'ash-hound', name: 'Yappy Pup', hp: 300, tier: 'easy', text: 'Gets more excited the longer it barks.', moves: [{ atk: 10, hits: 2 }, { str: 2, atk: 13 }, { shred: 1, atk: 20 }] },
+  { id: 'mire-troll', name: 'Snapping Turtle', hp: 540, tier: 'normal', text: 'Slow, heavy, and hides in its shell.', moves: [{ atk: 36 }, { blk: 60, heal: 30 }, { atk: 30, pierce: 10 }] },
+  { id: 'rust-sentinel', name: 'Hedgehog Guard', hp: 460, tier: 'normal', text: 'Curls into a spiky ball and will not let you pass.', moves: [{ blk: 66 }, { atk: 31, str: 1 }, { atk: 12, hits: 2, pierce: 8 }] },
+  { id: 'spore-witch', name: 'Sneezy Skunk', hp: 380, tier: 'normal', text: 'One whiff and your paws feel weak.', moves: [{ weak: 2, atk: 16 }, { frail: 2, atk: 24 }, { heal: 42, blk: 30 }] },
+  { id: 'barrow-ogre', name: 'Big Badger', hp: 830, tier: 'elite', text: 'Elite. Hits hard and gets grumpier.', moves: [{ atk: 36 }, { blk: 72, str: 2 }, { shred: 1, atk: 15, hits: 2 }] },
+  { id: 'mirror-wraith', name: 'Magpie Thief', hp: 700, tier: 'elite', text: 'Elite. Dazzles you, then pecks many times.', moves: [{ weak: 2, atk: 23 }, { atk: 10, hits: 3, pierce: 10 }, { blk: 60, dim: 1 }] },
+  { id: 'hollow-king', name: 'The Rat King', hp: 1660, tier: 'boss', text: 'Boss. He stole the town’s honey and hid it at the bottom of the sewers.', moves: [{ atk: 36, blk: 42 }, { atk: 16, hits: 3, frail: 1 }, { str: 1, blk: 90 }, { shred: 1, atk: 32 }, { weak: 2, dim: 1, atk: 14, pierce: 10 }] },
 ];
 
 export const enemyById = (id: string) => ENEMIES.find((e) => e.id === id)!;

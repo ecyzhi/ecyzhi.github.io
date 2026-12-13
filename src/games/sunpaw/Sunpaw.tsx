@@ -38,6 +38,7 @@ import {
   type Fx,
   type Part,
   type Score,
+  type LogEntry,
   type Run,
   type Stats,
 } from './engine';
@@ -602,7 +603,10 @@ function IntentView({ m, str }: { m: Intent; str: number }) {
   if (m.blk) parts.push(<span key="b" className="blk"><Icon name="blk" size={15} />{m.blk}</span>);
   if (m.str) parts.push(<span key="s" className="buf"><Icon name="str" size={15} />+{m.str}</span>);
   if (m.heal) parts.push(<span key="h" className="heal"><Icon name="heal" size={15} />{m.heal}</span>);
+  if (m.pierce) parts.push(<span key="p" className="hit" title="Ignores your block"><Icon name="fang" size={15} />{m.pierce}</span>);
+  if (m.shred) parts.push(<span key="x" className="deb" title="Removes your block first"><Icon name="shred" size={15} />Shred</span>);
   if (m.weak) parts.push(<span key="w" className="deb"><Icon name="weak" size={15} />Weak</span>);
+  if (m.frail) parts.push(<span key="f" className="deb"><Icon name="frail" size={15} />Frail</span>);
   if (m.dim) parts.push(<span key="d" className="deb"><Icon name="dim" size={15} />Dim</span>);
   return <>{parts}</>;
 }
@@ -613,6 +617,7 @@ const STATUS_TEXT: Record<string, string> = {
   strength: 'Adds this much damage to every hit, for the rest of the fight. It stacks.',
   bleed: 'Takes this much damage at the start of its turn, then bleed drops by 1.',
   weak: 'Your hands score ×0.75 for this many more turns.',
+  frail: 'Your Shields give 25% less block for this many more turns.',
   dim: 'Your eyes are dusty: you hold 1 fewer card next turn.',
 };
 
@@ -627,7 +632,10 @@ function describeMove(m: Intent, str: number) {
   if (m.blk) out.push(`gain ${m.blk} block`);
   if (m.str) out.push(`gain ${m.str} strength`);
   if (m.heal) out.push(`heal ${m.heal}`);
+  if (m.shred) out.push('shred all your block');
+  if (m.pierce) out.push(`deal ${m.pierce} that ignores your block`);
   if (m.weak) out.push(`make you weak for ${m.weak} turns (score ×0.75)`);
+  if (m.frail) out.push(`make you frail for ${m.frail} turns (25% less block)`);
   if (m.dim) out.push('dim your sight (draw 1 fewer card)');
   const text = out.join(', ');
   return text.charAt(0).toUpperCase() + text.slice(1);
@@ -687,6 +695,7 @@ function PlayerInfo({ run }: { run: Run }) {
   const effects = [
     b.blk > 0 && { key: 'block', label: 'Block', value: b.blk, cls: 'blk', icon: 'blk' },
     b.weak > 0 && { key: 'weak', label: 'Weak', value: b.weak, cls: 'deb', icon: 'weak' },
+    (b.frail ?? 0) > 0 && { key: 'frail', label: 'Frail', value: b.frail!, cls: 'deb', icon: 'frail' },
     b.dim > 0 && { key: 'dim', label: 'Dim', value: '', cls: 'deb', icon: 'dim' },
   ].filter(Boolean) as Parameters<typeof StatusList>[0]['items'];
   return (
@@ -820,6 +829,12 @@ function BattleView(props: {
                 <span className="deb" title="Weak: your score is ×0.75">
                   <Icon name="weak" size={13} />
                   {b.weak}
+                </span>
+              )}
+              {(b.frail ?? 0) > 0 && (
+                <span className="deb" title="Frail: Shields give 25% less block">
+                  <Icon name="frail" size={13} />
+                  {b.frail}
                 </span>
               )}
               {b.dim > 0 && (
@@ -968,7 +983,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
                 ))}
               </tbody>
             </table>
-            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Blade among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage, and Rune shares ignore the enemy’s block.</p>
+            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Blade among them. Score = base × multiplier. Each scoring Shield takes its share of the score and turns half of it into block; the rest is damage, and Rune shares ignore the enemy’s block.</p>
             <div className="ld-suits ld-gap">
               {SUITS.map((s) => (
                 <div key={s.id} className={`s-${s.id}`}>
@@ -995,15 +1010,50 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
             <PlayerInfo run={run} />
           </>
         )}
-        {tab === 'log' && (
-          <ol className="ld-log">
-            {run.log.slice(0, 30).map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ol>
-        )}
+        {tab === 'log' && <FightLog entries={run.log} />}
       </div>
     </>
+  );
+}
+
+const LOG_ICON: Record<LogEntry['kind'], string> = { play: 'deck', enemy: 'elite', info: 'info', win: 'crown', lose: 'heart', pop: 'drop' };
+
+/** The fight log, newest first, grouped by turn. Each line shows what happened and its numbers as chips. */
+function FightLog({ entries }: { entries: (string | LogEntry)[] }) {
+  const list = entries.map((e): LogEntry => (typeof e === 'string' ? { kind: 'info', text: e } : e));
+  if (!list.length) return <p className="ld-muted">Nothing has happened yet.</p>;
+  const groups: { turn?: number; items: LogEntry[] }[] = [];
+  for (const e of list) {
+    const last = groups[groups.length - 1];
+    if (last && last.turn === e.turn) last.items.push(e);
+    else groups.push({ turn: e.turn, items: [e] });
+  }
+  return (
+    <div className="ld-log">
+      {groups.map((g, gi) => (
+        <section key={gi} className="ld-log-group">
+          {g.turn ? <h5 className="ld-log-turn mono">Turn {g.turn}</h5> : gi > 0 && <hr className="ld-log-sep" />}
+          <ul>
+            {g.items.map((e, i) => (
+              <li key={i} className={`ld-log-row k-${e.kind}`}>
+                <span className="ld-log-ico">
+                  <Icon name={LOG_ICON[e.kind]} size={15} />
+                </span>
+                <span className="ld-log-text">
+                  <b>{e.text}</b>
+                  {e.sub && <small className="mono">{e.sub}</small>}
+                </span>
+                <span className="ld-log-chips">
+                  {e.dmg ? <span className="hit"><Icon name="atk" size={13} />{e.dmg}</span> : null}
+                  {e.blk ? <span className="blk"><Icon name="blk" size={13} />{e.blk}</span> : null}
+                  {e.heal ? <span className="heal"><Icon name="heal" size={13} />{e.heal}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 
@@ -1152,11 +1202,11 @@ function Breakdown({ s }: { s: Score }) {
             </>
           ) : s.shields === s.cards ? (
             <>
-              all Shields, so all {s.total} is <b className="blk">block</b>
+              all Shields: half of {s.total} is <b className="blk">{s.block} block</b>
             </>
           ) : (
             <>
-              {s.shields} of {s.cards} cards are Shields: {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
+              {s.shields} of {s.cards} cards are Shields: half of {s.total} × {s.shields}/{s.cards} = <b className="blk">{s.block} block</b>, the other{' '}
               <b className="hit">{s.dmg} damage</b>
             </>
           )}
