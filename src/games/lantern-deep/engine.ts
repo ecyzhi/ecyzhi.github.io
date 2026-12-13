@@ -1,4 +1,4 @@
-// Game rules for Lantern Deep. Every function here takes a Run and changes
+// Game rules for the card game. Every function here takes a Run and changes
 // it in place; the React side clones the run first, so the old state stays
 // untouched. Randomness comes from a seeded generator stored in the run, so a
 // saved run picks up exactly where it was.
@@ -441,26 +441,26 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
     for (let i = 0; i < reps; i++) {
       baseParts.push({ v: c.r, label: '' });
       if (c.bonus) add(baseParts, c.bonus, 'Sharpened');
-      if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Ember Charm');
+      if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Sunny Sill');
       if (c.s === 'blade') blades++;
       if (c.s === 'herb') heal += has(run, 'herb-pouch') ? 4 : 2;
-      if (c.mod === 'ember') add(baseParts, 6, 'Ember');
-      if (c.mod === 'glass') timesParts.push({ v: 2, label: 'Glass' });
+      if (c.mod === 'ember') add(baseParts, 6, 'Sunbeam');
+      if (c.mod === 'glass') timesParts.push({ v: 2, label: 'Bubble' });
       if (c.mod === 'gilded') gold += 3;
       if (c.mod === 'thorn') bleed += 3;
       if (c.mod === 'moon') draw += 1;
     }
   }
-  if (blades) multParts.push({ v: blades * (has(run, 'rune-lens') ? 2 : 1), label: blades > 1 ? `${blades} Blades` : 'Blade' });
+  if (blades) multParts.push({ v: blades * (has(run, 'rune-lens') ? 2 : 1), label: blades > 1 ? `${blades} Claws` : 'Claw' });
   const n = ev.name;
-  if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Whetstone' });
-  if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Fangs' });
-  if (has(run, 'triple-crown') && (n === 'Three of a kind' || n === 'Four of a kind')) multParts.push({ v: 3, label: 'Triple Crown' });
-  if (has(run, 'straight-arrow') && (n === 'Straight' || n === 'Straight flush')) baseParts.push({ v: 12, label: 'Straight Arrow' });
-  if (b && has(run, 'bone-dice') && b.playedThisTurn === 0) multParts.push({ v: 3, label: 'Bone Dice' });
-  if (has(run, 'colour-banner') && (n === 'Flush' || n === 'Straight flush')) timesParts.push({ v: 1.5, label: 'Colour Banner' });
-  if (has(run, 'glow-moss') && n === 'High card') timesParts.push({ v: 3, label: 'Glow Moss' });
-  if (b && has(run, 'hunter-mark') && b.playedThisFight === 0) timesParts.push({ v: 2, label: 'Hunter’s Mark' });
+  if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Scratching Post' });
+  if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Mice' });
+  if (has(run, 'triple-crown') && (n === 'Three of a kind' || n === 'Four of a kind')) multParts.push({ v: 3, label: 'Yarn Crown' });
+  if (has(run, 'straight-arrow') && (n === 'Straight' || n === 'Straight flush')) baseParts.push({ v: 12, label: 'Laser Dot' });
+  if (b && has(run, 'bone-dice') && b.playedThisTurn === 0) multParts.push({ v: 3, label: 'Morning Stretch' });
+  if (has(run, 'colour-banner') && (n === 'Flush' || n === 'Straight flush')) timesParts.push({ v: 1.5, label: 'Rainbow Ribbon' });
+  if (has(run, 'glow-moss') && n === 'High card') timesParts.push({ v: 3, label: 'Firefly Jar' });
+  if (b && has(run, 'hunter-mark') && b.playedThisFight === 0) timesParts.push({ v: 2, label: 'Pounce' });
   if (b && b.weak > 0) timesParts.push({ v: 0.75, label: 'Weak' });
   const base = baseParts.reduce((t, x) => t + x.v, 0);
   const mult = multParts.reduce((t, x) => t + x.v, 0);
@@ -517,8 +517,8 @@ export function playHand(run: Run, ids: number[]): Fx[] {
   for (const c of cards) {
     if (c.mod === 'glass' && sc.scoring.includes(c.id) && rand(run) < 0.25) {
       run.deck = run.deck.filter((d) => d.id !== c.id);
-      log(run, `Your glass ${c.r} shattered.`);
-      fx.push({ target: 'player', text: `Glass ${c.r} shattered`, kind: 'shatter', card: { ...c } });
+      log(run, `Your bubble ${c.r} popped.`);
+      fx.push({ target: 'player', text: `Bubble ${c.r} popped`, kind: 'shatter', card: { ...c } });
     } else b.disc.push(c);
   }
   refill(run);
@@ -595,7 +595,7 @@ export function endTurn(run: Run): Fx[] {
   e.step++;
   if (run.hp <= 0) {
     run.screen = 'over';
-    log(run, 'Your lantern goes out.');
+    log(run, 'Time for a long nap.');
     return fx;
   }
   if (e.hp <= 0) {
@@ -748,7 +748,7 @@ export function backToMap(run: Run) {
     run.path = [];
     run.hp = Math.min(run.max, run.hp + Math.round(run.max * 0.3));
     run.reward = undefined;
-    log(run, `You descend to depth ${run.depth + 1}. The dark grows thicker.`);
+    log(run, `You climb down to depth ${run.depth + 1}. The pipes get gloomier.`);
   }
   run.screen = 'map';
 }
@@ -778,7 +778,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'well',
     name: 'Wishing Well',
-    text: 'Coins glint at the bottom of a dry well. Something down there still grants wishes.',
+    text: 'Coins glint at the bottom of an old drain. A frog inside says it grants wishes.',
     options: [
       {
         label: 'Throw in 30 gold',
@@ -787,10 +787,10 @@ export const EVENTS: EventDef[] = [
           r.gold -= 30;
           note(r, { gains: [{ kind: 'gold', v: -30 }] });
           const id = randomRelic(r, rand(r) < 0.5 ? 'common' : 'uncommon');
-          if (!id) return 'The well stays silent.';
+          if (!id) return 'The frog just croaks.';
           takeRelic(r, id);
           if (r.event) r.event.relic = id;
-          return 'A relic floats up:';
+          return 'The frog hands you a trinket:';
         },
       },
       { label: 'Walk on', run: () => 'You leave the well behind.' },
@@ -798,33 +798,33 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'altar',
-    name: 'Mossy Altar',
-    text: 'An altar asks for blood. In return it promises a keener edge.',
+    name: 'Scratchy Post',
+    text: 'An old wooden post, perfect for sharpening claws. It is a bit splintery.',
     options: [
       {
-        label: 'Offer 8 HP to sharpen 2 random cards (+4 each)',
+        label: 'Scratch hard: lose 8 HP, sharpen 2 random cards (+4 each)',
         can: (r) => r.hp > 8,
         run: (r) => {
           r.hp -= 8;
           const picked = shuffle(r, r.deck.slice()).slice(0, 2);
           picked.forEach((c) => (c.bonus += 4));
           note(r, { cards: picked, gains: [{ kind: 'hp', v: -8 }] });
-          return 'The altar drinks. Two cards are sharper (+4 each):';
+          return 'Ouch, splinters. Two cards are sharper (+4 each):';
         },
       },
-      { label: 'Leave it', run: () => 'You keep your blood.' },
+      { label: 'Leave it', run: () => 'Your paws stay tidy.' },
     ],
   },
   {
     id: 'healer',
-    name: 'Wandering Healer',
-    text: 'A hooded healer offers help, or a purse they found on the road.',
+    name: 'Kind Bunny',
+    text: 'A bunny nurse offers a bandage, or a coin purse she found in the pipes.',
     options: [
       {
         label: 'Accept healing (+20 HP)',
         run: (r) => {
           note(r, { gains: [{ kind: 'hp', v: heal(r, 20) }] });
-          return 'You feel steadier.';
+          return 'You feel much better.';
         },
       },
       {
@@ -839,8 +839,8 @@ export const EVENTS: EventDef[] = [
   },
   {
     id: 'gambler',
-    name: 'Ghostly Gambler',
-    text: 'A pale figure shuffles a deck. “Double or nothing, traveller?”',
+    name: 'Card Shark',
+    text: 'A tiny fish in a bowl shuffles a deck. “Double or nothing, kitty?”',
     options: [
       {
         label: 'Play (50%: +70 gold, or lose 10 HP)',
@@ -849,58 +849,58 @@ export const EVENTS: EventDef[] = [
           if (rand(r) < 0.5) {
             r.gold += 70;
             note(r, { gains: [{ kind: 'gold', v: 70 }] });
-            return 'You win. The ghost tips its hat.';
+            return 'You win. The fish blows a sulky bubble.';
           }
           r.hp -= 10;
           note(r, { gains: [{ kind: 'hp', v: -10 }] });
-          return 'You lose. The ghost’s cards cut like knives.';
+          return 'You lose, and bonk your nose on the bowl.';
         },
       },
-      { label: 'Decline', run: () => 'The gambler fades into the dark.' },
+      { label: 'Decline', run: () => 'The fish swims off in a huff.' },
     ],
   },
   {
     id: 'forge',
-    name: 'Abandoned Forge',
-    text: 'The coals are still warm. You could work a little magic into one card.',
+    name: 'Owl’s Workshop',
+    text: 'A sleepy owl tinkers with charms by a warm boiler. She could add a little magic to one card.',
     options: [
       {
         label: 'Give a random card a random mod',
         run: (r) => {
           const plain = r.deck.filter((c) => !c.mod);
-          if (!plain.length) return 'Every card already carries a mark.';
+          if (!plain.length) return 'Every card already has a charm.';
           const c = pick(r, plain);
           c.mod = pick(r, MOD_LIST);
           note(r, { cards: [c] });
-          return 'The coals flare. One of your cards takes the mark:';
+          return 'The owl hoots. One of your cards gets a charm:';
         },
       },
       {
-        label: 'Rest by the coals (+12 HP)',
+        label: 'Nap by her stove (+12 HP)',
         run: (r) => {
           note(r, { gains: [{ kind: 'hp', v: heal(r, 12) }] });
-          return 'The warmth helps.';
+          return 'Warm and toasty.';
         },
       },
     ],
   },
   {
     id: 'bones',
-    name: 'Pile of Bones',
-    text: 'An earlier lantern bearer lies here. Their pack is still full.',
+    name: 'Lost and Found',
+    text: 'A heap of things washed down the drain. Something good might be inside, and something grumpy too.',
     options: [
       {
-        label: 'Search the pack (+1 card, lose 5 HP)',
+        label: 'Dig in (+1 card, lose 5 HP)',
         can: (r) => r.hp > 5,
         run: (r) => {
           r.hp -= 5;
           const c = randomCard(r, 1);
           addCard(r, c);
           note(r, { cards: [c], gains: [{ kind: 'hp', v: -5 }] });
-          return 'Something bites you, but you find a card:';
+          return 'A cross crab pinches you, but you find a card:';
         },
       },
-      { label: 'Let them rest', run: () => 'You bow your head and move on.' },
+      { label: 'Leave it', run: () => 'You flick your tail and move on.' },
     ],
   },
 ];

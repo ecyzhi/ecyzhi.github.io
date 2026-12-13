@@ -2,16 +2,16 @@
 // currentColor so they follow the theme.
 
 const P: Record<string, string> = {
-  blade: 'M14.5 17.5L3 6V3h3l11.5 11.5zM13 19l6-6M16 16l4 4M19 21l2-2',
-  shield: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z',
+  blade: 'M7 3c2.5 6 2.5 12-1 18M12.5 3c2.5 6 2.5 12-1 18M18 3c2.5 6 2.5 12-1 18',
+  shield: 'M3 8l9-4 9 4v11l-9 3-9-3zM3 8l9 4 9-4M12 12v10',
   herb: 'M5 21c0-9 5-15 15-16-1 10-7 15-15 16zM5 21L14 11',
-  rune: 'M12 2l8 10-8 10-8-10zM12 7v10M9 10l3 3 3-3',
-  fight: 'M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2',
+  rune: 'M12 2l3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5L7 14.5l-5-5 7-1z',
+  fight: 'M12 12c-3.3 0-6 3.4-6 6.2 0 1.8 1.4 2.3 2.8 2.3 1.3 0 2-.8 3.2-.8s1.9.8 3.2.8c1.4 0 2.8-.5 2.8-2.3 0-2.8-2.7-6.2-6-6.2zM3 10a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM17 10a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM7 5a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0zM13 5a2 2.4 0 1 0 4 0a2 2.4 0 1 0-4 0z',
   elite: 'M12 3a8 8 0 0 0-8 8c0 3 1.5 4.5 3 5.5V20h10v-3.5c1.5-1 3-2.5 3-5.5a8 8 0 0 0-8-8zM9 11h.01M15 11h.01M10 20v-2M14 20v-2',
   event: 'M9 9a3 3 0 1 1 4 2.8c-.7.3-1 1-1 1.7V14M12 18h.01',
-  camp: 'M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 3-6 0 2 1 3 2 3 0-3-1-5 0-7zM4 21l16-4M4 17l16 4',
+  camp: 'M19 15A8 8 0 1 1 9 4a6.5 6.5 0 0 0 10 11zM15 3h5l-5 5h5',
   shop: 'M4 8h16l-1 12H5zM8 8a4 4 0 0 1 8 0',
-  treasure: 'M3 10h18v10H3zM3 10a9 6 0 0 1 18 0M12 13v3',
+  treasure: 'M2 12c3-5 9-6 13-2l6-4v12l-6-4c-4 4-10 3-13-2zM7 11h.01',
   boss: 'M3 18h18L19 7l-4 5-3-7-3 7-4-5z',
   stone: 'M3 15l6-9h9l3 6-6 7H6zM9 6l3 6h9',
   sun: 'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2',
@@ -32,8 +32,8 @@ const P: Record<string, string> = {
   target: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2z',
   drop: 'M12 3s7 7 7 12a7 7 0 0 1-14 0c0-5 7-12 7-12z',
   drum: 'M4 8c0-2 4-3 8-3s8 1 8 3v8c0 2-4 3-8 3s-8-1-8-3zM4 8c0 2 4 3 8 3s8-1 8-3M8 3l3 6M16 3l-3 6',
-  atk: 'M14.5 17.5L3 6V3h3l11.5 11.5zM13 19l6-6M16 16l4 4M19 21l2-2',
-  blk: 'M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z',
+  atk: 'M7 3c2.5 6 2.5 12-1 18M12.5 3c2.5 6 2.5 12-1 18M18 3c2.5 6 2.5 12-1 18',
+  blk: 'M3 8l9-4 9 4v11l-9 3-9-3zM3 8l9 4 9-4M12 12v10',
   str: 'M12 20V4M6 10l6-6 6 6',
   weak: 'M12 4v16M6 14l6 6 6-6',
   dim: 'M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z',
@@ -51,7 +51,7 @@ const P: Record<string, string> = {
   shrink: 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5',
 };
 
-const FILLED = new Set(['blade', 'shield', 'herb', 'rune']);
+const FILLED = new Set(['shield', 'herb', 'rune', 'fight']);
 
 export function Icon({ name, size = 18, title }: { name: string; size?: number; title?: string }) {
   const d = P[name] ?? P.rune;

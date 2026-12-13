@@ -1,4 +1,4 @@
-/* Lantern Deep. Colours come from the site tokens; the suit colours and the
+/* The card game. Colours come from the site tokens; the suit colours and the
    stage are the game's own and have a light and a dark version. */
 
 .ld {
@@ -10,8 +10,8 @@
   --blk: #8db8ff;
   --heal: #8fdc95;
   --buf: #f6c48a;
-  --stage: linear-gradient(#171b24, #0f1116);
-  --disp: 'Cinzel Variable', Cinzel, Georgia, serif;
+  --stage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V200H0Z' fill='%2316222a'/%3E%3Cpath d='M0 40H400M0 80H400M0 120H400M0 160H400M40 0V40M120 0V40M200 0V40M280 0V40M360 0V40M0 40V80M80 40V80M160 40V80M240 40V80M320 40V80M40 80V120M120 80V120M200 80V120M280 80V120M360 80V120M80 120V160M160 120V160M240 120V160M320 120V160' stroke='%231d2c35' stroke-width='2' fill='none'/%3E%3Cpath d='M30 0V60Q30 72 42 72H70' stroke='%2322323c' stroke-width='10' fill='none'/%3E%3Cpath d='M330 0V90' stroke='%2322323c' stroke-width='12' fill='none'/%3E%3Cpath d='M0 178Q25 170 50 178T100 178T150 178T200 178T250 178T300 178T350 178T400 178V200H0Z' fill='%231f4a4f'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #16222a;
+  --disp: 'Fredoka Variable', Fredoka, ui-rounded, 'Arial Rounded MT Bold', sans-serif;
   color: var(--text);
 }
 :root[data-theme='light'] .ld {
@@ -23,7 +23,7 @@
   --blk: #1f5fae;
   --heal: #2f7d3a;
   --buf: #8f5200;
-  --stage: linear-gradient(#ece6d6, #d9d1bc);
+  --stage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V200H0Z' fill='%23e3ece6'/%3E%3Cpath d='M0 40H400M0 80H400M0 120H400M0 160H400M40 0V40M120 0V40M200 0V40M280 0V40M360 0V40M0 40V80M80 40V80M160 40V80M240 40V80M320 40V80M40 80V120M120 80V120M200 80V120M280 80V120M360 80V120M80 120V160M160 120V160M240 120V160M320 120V160' stroke='%23d3e0d8' stroke-width='2' fill='none'/%3E%3Cpath d='M30 0V60Q30 72 42 72H70' stroke='%23c9d8cf' stroke-width='10' fill='none'/%3E%3Cpath d='M330 0V90' stroke='%23c9d8cf' stroke-width='12' fill='none'/%3E%3Cpath d='M0 178Q25 170 50 178T100 178T150 178T200 178T250 178T300 178T350 178T400 178V200H0Z' fill='%23a9d3cf'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #e3ece6;
 }
 
 .ld button {
