@@ -291,8 +291,6 @@ const discsPerTurn = (run: Run) => 2 + (has(run, 'old-map') ? 1 : 0);
 
 /** Endless scaling per dungeon cleared: enemy HP ×ENDLESS_HP each time, and +strength (added to every hit). */
 export const ENDLESS = { hp: 2.2, str: 10 };
-/** Enemy HP is ×1.12 on top of data.ts, since Blades add +5 base (keeps bot wins near 80%). */
-const ENEMY_HP = 1.12;
 
 function startBattle(run: Run, enemyId: string) {
   const def = enemyById(enemyId);
@@ -300,7 +298,7 @@ function startBattle(run: Run, enemyId: string) {
   const d = depthOf(run);
   // Endless: each dungeon cleared makes every enemy tougher and hit harder.
   const scale = (def.tier === 'boss' ? 1 : 1 + 0.1 * (floor - 1)) * ENDLESS.hp ** d;
-  const hp = Math.round(def.hp * scale * ENEMY_HP);
+  const hp = Math.round(def.hp * scale);
   const str = (def.tier === 'boss' ? 0 : Math.floor((floor - 1) / 4)) + ENDLESS.str * d;
   run.battle = {
     enemy: { id: def.id, hp, max: hp, blk: 0, str, bleed: 0, step: 0 },
@@ -369,6 +367,9 @@ export interface Score {
   /** How many scoring cards there were, and how many were Shields and Herbs. */
   cards: number;
   shields: number;
+  /** Part of dmg from Rune cards, which ignores enemy block. */
+  pierce: number;
+  runes: number;
   herbs: number;
   baseParts: Part[];
   multParts: Part[];
@@ -402,9 +403,6 @@ export function evaluate(cards: Card[]): { name: HandName; scoring: Card[] } | n
   return { name: 'High card', scoring: [cards.reduce((a, c) => (c.r > a.r ? c : a))] };
 }
 
-/** Base each scoring Blade card adds, its edge over the other suits. */
-export const BLADE_BASE = 5;
-
 /** Works out what playing these cards would do, without changing anything. */
 export function scoreHand(run: Run, cards: Card[]): Score | null {
   const ev = evaluate(cards);
@@ -419,7 +417,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   let gold = 0;
   let bleed = 0;
   let draw = 0;
-  let runes = 0;
+  let blades = 0;
   const add = (list: Part[], v: number, label: string) => {
     const same = list.find((x) => x.label === label && label !== '');
     if (same) same.v += v;
@@ -430,9 +428,8 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
     for (let i = 0; i < reps; i++) {
       baseParts.push({ v: c.r, label: '' });
       if (c.bonus) add(baseParts, c.bonus, 'Sharpened');
-      if (c.s === 'blade') add(baseParts, BLADE_BASE, 'Blade');
       if (c.s === 'blade' && has(run, 'ember-charm')) add(baseParts, 3, 'Ember Charm');
-      if (c.s === 'rune') runes++;
+      if (c.s === 'blade') blades++;
       if (c.s === 'herb') heal += has(run, 'herb-pouch') ? 4 : 2;
       if (c.mod === 'ember') add(baseParts, 6, 'Ember');
       if (c.mod === 'glass') timesParts.push({ v: 2, label: 'Glass' });
@@ -441,7 +438,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
       if (c.mod === 'moon') draw += 1;
     }
   }
-  if (runes) multParts.push({ v: runes * (has(run, 'rune-lens') ? 2 : 1), label: runes > 1 ? `${runes} Runes` : 'Rune' });
+  if (blades) multParts.push({ v: blades * (has(run, 'rune-lens') ? 2 : 1), label: blades > 1 ? `${blades} Blades` : 'Blade' });
   const n = ev.name;
   if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Whetstone' });
   if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Fangs' });
@@ -458,7 +455,10 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   const total = Math.floor(base * mult * times);
   const shields = ev.scoring.filter((c) => c.s === 'shield').length;
   const block = Math.round((total * shields) / ev.scoring.length);
-  return { name: n, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
+  // Rune shares are spells: that part of the damage ignores enemy block.
+  const runes = ev.scoring.filter((c) => c.s === 'rune').length;
+  const pierce = Math.round((total * runes) / ev.scoring.length);
+  return { name: n, pierce, runes, scoring: ev.scoring.map((c) => c.id), base, mult, times, total, dmg: total - block, block, heal, gold, bleed, draw, cards: ev.scoring.length, shields, herbs: ev.scoring.filter((c) => c.s === 'herb').length, baseParts, multParts, timesParts };
 }
 
 export interface Fx {
@@ -467,11 +467,12 @@ export interface Fx {
   kind: 'dmg' | 'blk' | 'heal' | 'info';
 }
 
-function hitEnemy(run: Run, amount: number, fx: Fx[]) {
+/** `pierce` is extra damage that skips block (Rune shares). */
+function hitEnemy(run: Run, amount: number, fx: Fx[], pierce = 0) {
   const e = run.battle!.enemy;
   const absorbed = Math.min(e.blk, amount);
   e.blk -= absorbed;
-  const d = amount - absorbed;
+  const d = amount - absorbed + pierce;
   e.hp = Math.max(0, e.hp - d);
   if (d) fx.push({ target: 'enemy', text: `-${d}`, kind: 'dmg' });
   else if (absorbed) fx.push({ target: 'enemy', text: 'blocked', kind: 'info' });
@@ -487,7 +488,7 @@ export function playHand(run: Run, ids: number[]): Fx[] {
   b.plays--;
   b.playedThisTurn++;
   b.playedThisFight++;
-  hitEnemy(run, sc.dmg, fx);
+  hitEnemy(run, sc.dmg - sc.pierce, fx, sc.pierce);
   if (sc.block) (b.blk += sc.block), fx.push({ target: 'player', text: `+${sc.block} block`, kind: 'blk' });
   if (sc.heal) {
     const h = Math.min(run.max - run.hp, sc.heal);

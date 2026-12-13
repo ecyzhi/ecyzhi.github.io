@@ -803,7 +803,11 @@ function BattleView(props: {
             <div className="ld-split">
               {score
                 ? [
-                    score.dmg > 0 && <span key="d" className="hit">{score.dmg} dmg</span>,
+                    score.dmg > 0 && (
+                      <span key="d" className="hit">
+                        {score.dmg} dmg{score.pierce > 0 && score.pierce < score.dmg ? ` (${score.pierce} pierce)` : score.pierce > 0 ? ' (pierce)' : ''}
+                      </span>
+                    ),
                     score.block > 0 && <span key="b" className="blk">{score.block} block</span>,
                     score.heal > 0 && <span key="h" className="heal">+{score.heal} HP</span>,
                     score.gold > 0 && <span key="g">+{score.gold} gold</span>,
@@ -910,7 +914,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
                 ))}
               </tbody>
             </table>
-            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Rune among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage.</p>
+            <p className="ld-note">Base = the hand’s base + the ranks of the cards that make the hand. Multiplier = the hand’s multiplier + 1 for each Blade among them. Score = base × multiplier. Each scoring Shield turns its share of the score into block; the rest is damage, and Rune shares ignore the enemy’s block.</p>
             <div className="ld-suits ld-gap">
               {SUITS.map((s) => (
                 <div key={s.id} className={`s-${s.id}`}>
@@ -1104,6 +1108,14 @@ function Breakdown({ s }: { s: Score }) {
           )}
         </dd>
       </div>
+      {s.pierce > 0 && (
+        <div>
+          <dt>Pierce</dt>
+          <dd>
+            {s.runes} of {s.cards} cards are Runes: {s.total} × {s.runes}/{s.cards} = <b className="hit">{s.pierce} damage</b> ignores the enemy’s block
+          </dd>
+        </div>
+      )}
       {s.heal > 0 && (
         <div>
           <dt>Heal</dt>
