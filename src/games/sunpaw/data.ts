@@ -42,7 +42,7 @@ export const MODS: Record<Mod, { name: string; text: string }> = {
   gilded: { name: 'Gilded', text: '+3 gold when it scores.' },
   iron: { name: 'Iron', text: '+5 block at the end of your turn if it is still in your hand.' },
   thorn: { name: 'Thorn', text: 'Gives the enemy 3 bleed when it scores.' },
-  moon: { name: 'Moon', text: 'Draw 1 more card when it scores.' },
+  moon: { name: 'Moon', text: 'Draw 1 more card when it scores. You can hold at most 10 cards; extra draws are lost.' },
   wild: { name: 'Wild', text: 'Counts as every suit for a flush.' },
 };
 

@@ -38,6 +38,7 @@ import {
   type Fx,
   type Part,
   type Score,
+  type LogEntry,
   type Run,
   type Stats,
 } from './engine';
@@ -995,15 +996,50 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
             <PlayerInfo run={run} />
           </>
         )}
-        {tab === 'log' && (
-          <ol className="ld-log">
-            {run.log.slice(0, 30).map((l, i) => (
-              <li key={i}>{l}</li>
-            ))}
-          </ol>
-        )}
+        {tab === 'log' && <FightLog entries={run.log} />}
       </div>
     </>
+  );
+}
+
+const LOG_ICON: Record<LogEntry['kind'], string> = { play: 'deck', enemy: 'elite', info: 'info', win: 'crown', lose: 'heart', pop: 'drop' };
+
+/** The fight log, newest first, grouped by turn. Each line shows what happened and its numbers as chips. */
+function FightLog({ entries }: { entries: (string | LogEntry)[] }) {
+  const list = entries.map((e): LogEntry => (typeof e === 'string' ? { kind: 'info', text: e } : e));
+  if (!list.length) return <p className="ld-muted">Nothing has happened yet.</p>;
+  const groups: { turn?: number; items: LogEntry[] }[] = [];
+  for (const e of list) {
+    const last = groups[groups.length - 1];
+    if (last && last.turn === e.turn) last.items.push(e);
+    else groups.push({ turn: e.turn, items: [e] });
+  }
+  return (
+    <div className="ld-log">
+      {groups.map((g, gi) => (
+        <section key={gi} className="ld-log-group">
+          {g.turn ? <h5 className="ld-log-turn mono">Turn {g.turn}</h5> : gi > 0 && <hr className="ld-log-sep" />}
+          <ul>
+            {g.items.map((e, i) => (
+              <li key={i} className={`ld-log-row k-${e.kind}`}>
+                <span className="ld-log-ico">
+                  <Icon name={LOG_ICON[e.kind]} size={15} />
+                </span>
+                <span className="ld-log-text">
+                  <b>{e.text}</b>
+                  {e.sub && <small className="mono">{e.sub}</small>}
+                </span>
+                <span className="ld-log-chips">
+                  {e.dmg ? <span className="hit"><Icon name="atk" size={13} />{e.dmg}</span> : null}
+                  {e.blk ? <span className="blk"><Icon name="blk" size={13} />{e.blk}</span> : null}
+                  {e.heal ? <span className="heal"><Icon name="heal" size={13} />{e.heal}</span> : null}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
   );
 }
 

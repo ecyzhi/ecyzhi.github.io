@@ -575,10 +575,102 @@
   margin-top: 2px;
 }
 .ld-log {
-  font-size: 14px;
-  color: var(--muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.ld-log ul {
+  list-style: none;
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ld-log-turn {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--faint);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 0 0 6px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ld-log-turn::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.ld-log-sep {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0 0 6px;
+}
+.ld-log-row {
+  display: grid;
+  grid-template-columns: 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  font-size: 14px;
+}
+.ld-log-ico {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  color: var(--muted);
+}
+.ld-log-row.k-play .ld-log-ico {
+  color: var(--accent);
+}
+.ld-log-row.k-enemy .ld-log-ico,
+.ld-log-row.k-lose .ld-log-ico {
+  color: var(--hp);
+}
+.ld-log-row.k-win .ld-log-ico {
+  color: var(--heal);
+}
+.ld-log-row.k-pop .ld-log-ico {
+  color: var(--shield);
+}
+.ld-log-row.k-info {
+  background: transparent;
+  color: var(--muted);
+}
+.ld-log-row.k-info b {
+  font-weight: 400;
+}
+.ld-log-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.ld-log-text b {
+  font-weight: 600;
+}
+.ld-log-text small {
+  font-size: 12px;
+  color: var(--faint);
+}
+.ld-log-chips {
+  display: flex;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+}
+.ld-log-chips span {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
 }
 
 /* rooms */

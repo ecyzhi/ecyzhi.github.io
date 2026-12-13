@@ -124,7 +124,8 @@ export interface Run {
   };
   treasure?: { relic: string | null; taken: boolean };
   camp?: { done: string | null; healed?: number; card?: Card };
-  log: string[];
+  /** Newest first. Older saves hold plain strings. */
+  log: (string | LogEntry)[];
   fights: number;
   best: number;
   /** Endless mode: after the Hollow King a new, harder dungeon begins. */
@@ -252,9 +253,22 @@ export function reachable(run: Run): number[] {
   return run.map[run.path[run.path.length - 1]].next;
 }
 
-export function log(run: Run, text: string) {
-  run.log.unshift(text);
-  run.log.length = Math.min(run.log.length, 30);
+/** One line in the fight log. */
+export interface LogEntry {
+  kind: 'play' | 'enemy' | 'info' | 'win' | 'lose' | 'pop';
+  text: string;
+  /** A second line, e.g. how a score was built. */
+  sub?: string;
+  /** The fight turn it happened on (none outside fights). */
+  turn?: number;
+  dmg?: number;
+  blk?: number;
+  heal?: number;
+}
+
+export function log(run: Run, text: string, extra: Omit<LogEntry, 'text' | 'kind' | 'turn'> & { kind?: LogEntry['kind'] } = {}) {
+  run.log.unshift({ kind: 'info', ...extra, text, turn: run.battle?.turn || undefined });
+  run.log.length = Math.min(run.log.length, 40);
 }
 
 /* ---------- moving on the map ---------- */
@@ -330,13 +344,18 @@ function startBattle(run: Run, enemyId: string) {
     boss: def.tier === 'boss',
   };
   run.screen = 'battle';
-  log(run, `${def.name} blocks the way.`);
+  log(run, `${def.name} blocks the way`);
   startTurn(run, true);
 }
 
+/** The most cards you can ever hold. Draws past it are lost. */
+export const MAX_HAND = 10;
+
+/** Draws up to n cards; returns how many were lost because the hand was full. */
 function drawCards(run: Run, n: number) {
   const b = run.battle!;
   for (let i = 0; i < n; i++) {
+    if (b.hand.length >= MAX_HAND) return n - i;
     if (!b.draw.length) {
       if (!b.disc.length) return;
       b.draw = shuffle(run, b.disc);
@@ -344,6 +363,7 @@ function drawCards(run: Run, n: number) {
     }
     b.hand.push(b.draw.pop()!);
   }
+  return 0;
 }
 
 function refill(run: Run) {
@@ -503,26 +523,33 @@ export function playHand(run: Run, ids: number[]): Fx[] {
   b.plays--;
   b.playedThisTurn++;
   b.playedThisFight++;
-  hitEnemy(run, sc.dmg - sc.pierce, fx, sc.pierce);
+  const dealt = hitEnemy(run, sc.dmg - sc.pierce, fx, sc.pierce);
   if (sc.block) (b.blk += sc.block), fx.push({ target: 'player', text: `+${sc.block} block`, kind: 'blk' });
+  let healed = 0;
   if (sc.heal) {
-    const h = Math.min(run.max - run.hp, sc.heal);
-    run.hp += h;
-    if (h) fx.push({ target: 'player', text: `+${h}`, kind: 'heal' });
+    healed = Math.min(run.max - run.hp, sc.heal);
+    run.hp += healed;
+    if (healed) fx.push({ target: 'player', text: `+${healed}`, kind: 'heal' });
   }
   run.gold += sc.gold;
   b.enemy.bleed += sc.bleed;
-  log(run, `${sc.name}: ${sc.base} × ${fmtMult(sc)} = ${sc.total}.`);
+  log(run, sc.name, { kind: 'play', sub: `${sc.base} × ${fmtMult(sc)} = ${sc.total}`, dmg: dealt, blk: sc.block || undefined, heal: healed || undefined });
   b.hand = b.hand.filter((c) => !ids.includes(c.id));
   for (const c of cards) {
     if (c.mod === 'glass' && sc.scoring.includes(c.id) && rand(run) < 0.25) {
       run.deck = run.deck.filter((d) => d.id !== c.id);
-      log(run, `Your bubble ${c.r} popped.`);
+      log(run, `Your Bubble ${c.r} popped`, { kind: 'pop' });
       fx.push({ target: 'player', text: `Bubble ${c.r} popped`, kind: 'shatter', card: { ...c } });
     } else b.disc.push(c);
   }
   refill(run);
-  if (sc.draw) drawCards(run, sc.draw);
+  if (sc.draw) {
+    const lost = drawCards(run, sc.draw);
+    if (lost) {
+      log(run, `Hand full: ${lost} Moon draw${lost > 1 ? 's' : ''} lost`);
+      fx.push({ target: 'player', text: 'hand full', kind: 'info' });
+    }
+  }
   if (b.enemy.hp <= 0) winBattle(run);
   return fx;
 }
@@ -536,6 +563,7 @@ export function discard(run: Run, ids: number[]) {
   const out = b.hand.filter((c) => ids.includes(c.id));
   b.hand = b.hand.filter((c) => !ids.includes(c.id));
   b.disc.push(...out);
+  log(run, `Discarded ${out.length} card${out.length > 1 ? 's' : ''}`);
   refill(run);
 }
 
@@ -565,7 +593,7 @@ export function endTurn(run: Run): Fx[] {
   // Enemy turn: bleed first, then its move.
   e.blk = 0;
   if (e.bleed) {
-    hitEnemy(run, e.bleed, fx);
+    log(run, `${def.name} bleeds`, { kind: 'enemy', dmg: hitEnemy(run, e.bleed, fx) });
     e.bleed--;
     if (e.hp <= 0) {
       winBattle(run);
@@ -573,6 +601,7 @@ export function endTurn(run: Run): Fx[] {
     }
   }
   const m = intentOf(run);
+  const hpBefore = e.hp;
   if (m.str) e.str += m.str;
   if (m.blk) e.blk += m.blk;
   if (m.heal) e.hp = Math.min(e.max, e.hp + m.heal);
@@ -590,12 +619,20 @@ export function endTurn(run: Run): Fx[] {
       if (d && has(run, 'thorn-bracer')) hitEnemy(run, 4, fx);
     }
     fx.push({ target: 'player', text: taken ? `-${taken}` : 'blocked', kind: taken ? 'dmg' : 'info' });
-    log(run, `${def.name} strikes for ${per}${(m.hits ?? 1) > 1 ? ` × ${m.hits}` : ''}${taken ? `, ${taken} gets through` : ', all blocked'}.`);
+    const total = per * (m.hits ?? 1);
+    log(run, `${def.name} attacks`, { kind: 'enemy', sub: `${per}${(m.hits ?? 1) > 1 ? ` × ${m.hits}` : ''}${taken === total ? '' : taken ? `, ${total - taken} blocked` : ', all blocked'}`, dmg: taken });
   }
+  const other: string[] = [];
+  if (m.blk) other.push(`+${m.blk} block`);
+  if (m.str) other.push(`+${m.str} strength`);
+  if (m.heal && e.hp > hpBefore) other.push(`heals ${e.hp - hpBefore}`);
+  if (m.weak) other.push(`makes you weak for ${m.weak}`);
+  if (m.dim) other.push('dims your sight');
+  if (other.length) log(run, def.name, { kind: 'enemy', sub: other.join(', ') });
   e.step++;
   if (run.hp <= 0) {
     run.screen = 'over';
-    log(run, 'Time for a long nap.');
+    log(run, 'Time for a long nap', { kind: 'lose' });
     return fx;
   }
   if (e.hp <= 0) {
@@ -610,7 +647,7 @@ function winBattle(run: Run) {
   const b = run.battle!;
   const def = enemyById(b.enemy.id);
   run.fights++;
-  log(run, `${def.name} is defeated.`);
+  log(run, `${def.name} is defeated`, { kind: 'win' });
   if (b.boss && !isEndless(run)) {
     run.screen = 'won';
     return;
