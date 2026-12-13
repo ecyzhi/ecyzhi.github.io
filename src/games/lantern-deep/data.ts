@@ -38,7 +38,7 @@ export const HANDS: [HandName, number, number][] = [
 export const MODS: Record<Mod, { name: string; text: string }> = {
   ember: { name: 'Ember', text: '+6 to the score base when it scores.' },
   glass: { name: 'Glass', text: 'Doubles the multiplier when it scores. 1 in 4 chance to shatter.' },
-  echo: { name: 'Echo', text: 'Scores twice.' },
+  echo: { name: 'Echo', text: 'Counts twice in the score: its rank and suit bonus are added twice.' },
   gilded: { name: 'Gilded', text: '+3 gold when it scores.' },
   iron: { name: 'Iron', text: '+5 block at the end of your turn if it is still in your hand.' },
   thorn: { name: 'Thorn', text: 'Gives the enemy 3 bleed when it scores.' },
