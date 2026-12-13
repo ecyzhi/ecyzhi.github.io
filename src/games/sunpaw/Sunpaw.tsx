@@ -53,7 +53,7 @@ type Picker = { title: string; note: string; onPick: (id: number) => void } | nu
 const suitName = (s: string) => SUITS.find((x) => x.id === s)!.name;
 const reduceMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-export default function LanternDeep() {
+export default function Sunpaw() {
   const [run, setRun] = useState<Run | null>(() => loadRun());
   const [stats, setStats] = useState<Stats>(() => loadStats());
   const [playing, setPlaying] = useState(false);
@@ -92,11 +92,11 @@ export default function LanternDeep() {
 
   // Full screen: hides the site header too, and asks the browser for real
   // full screen where it allows it (not on iPhone, where the CSS alone applies).
-  const [focus, setFocus] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('lantern-deep:focus') === '1');
+  const [focus, setFocus] = useState(() => typeof localStorage !== 'undefined' && localStorage.getItem('sunpaw:focus') === '1');
   useEffect(() => {
     document.documentElement.classList.toggle('ld-focus', inRun && focus);
     try {
-      localStorage.setItem('lantern-deep:focus', focus ? '1' : '0');
+      localStorage.setItem('sunpaw:focus', focus ? '1' : '0');
     } catch {}
     return () => document.documentElement.classList.remove('ld-focus');
   }, [inRun, focus]);
@@ -329,7 +329,7 @@ export default function LanternDeep() {
               ))}
             </div>
           ) : (
-            <p className="ld-muted">No trinkets yet. Elites, fish crates, the peddler and some curious spots give them.</p>
+            <p className="ld-muted">No trinkets yet. Elites, honey pots, the peddler and some curious spots give them.</p>
           )}
         </Modal>
       )}
@@ -437,8 +437,8 @@ function Title({ run, stats, onNew, onEndless, onContinue, onGallery, children }
         </div>
       </div>
       <div className="ld-title-body">
-        <h2 className="ld-logo">Lantern Deep</h2>
-        <p className="ld-muted">One small cat, twelve floors of sewer, forty cards. Play poker hands to win back the town’s fish from the Rat King.</p>
+        <h2 className="ld-logo">Sunpaw</h2>
+        <p className="ld-muted">One baby sun bear, twelve floors of sewer, forty cards. Play poker hands to win back the town’s honey from the Rat King.</p>
         <div className="ld-row">
           {run && (
             <button type="button" className="ld-btn ld-pri" onClick={onContinue}>
@@ -480,7 +480,7 @@ const NODE_NAMES: Record<string, string> = {
   event: 'Curious spot',
   camp: 'Nap spot',
   shop: 'Peddler',
-  treasure: 'Fish crate',
+  treasure: 'Honey pot',
   boss: 'The Rat King',
 };
 
@@ -799,11 +799,11 @@ function BattleView(props: {
           </button>
           </div>
           <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
-            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="Whiskers the cat: show your effects">
+            <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="Madu the sun bear: show your effects">
               <span className="ld-sprite">
                 <PlayerSprite />
               </span>
-              <span className="ld-name">Whiskers</span>
+              <span className="ld-name">Madu</span>
             </button>
             <Bar hp={run.hp} max={run.max} />
             <button type="button" className="ld-ent-stats mono" onClick={() => openInfo('you')} aria-label="Show your effects">
@@ -991,7 +991,7 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
         )}
         {tab === 'you' && (
           <>
-            <h4 className="ld-info-title">Whiskers</h4>
+            <h4 className="ld-info-title">Madu</h4>
             <PlayerInfo run={run} />
           </>
         )}
@@ -1174,7 +1174,7 @@ function Breakdown({ s }: { s: Score }) {
         <div>
           <dt>Heal</dt>
           <dd>
-            {s.herbs} Catnip = <b className="heal">+{s.heal} HP</b>
+            {s.herbs} Honey = <b className="heal">+{s.heal} HP</b>
           </dd>
         </div>
       )}
@@ -1666,7 +1666,7 @@ function CampView({ run, act, onSharpen }: { run: Run; act: Act; onSharpen: () =
         </div>
       ) : (
         <>
-          <p className="ld-result">{c.done === 'rest' ? 'You curl up for a cat nap.' : 'Your card is sharper now (+4):'}</p>
+          <p className="ld-result">{c.done === 'rest' ? 'You curl up for a cosy nap.' : 'Your card is sharper now (+4):'}</p>
           <Outcome gains={c.healed ? [{ kind: 'hp', v: c.healed }] : undefined} cards={c.card ? [c.card] : undefined} />
         </>
       )}
@@ -1713,7 +1713,7 @@ function TreasureView({ run, act }: { run: Run; act: Act }) {
   const t = run.treasure!;
   return (
     <section className="ld-panel ld-room">
-      <h3 className="ld-room-title">Fish crate</h3>
+      <h3 className="ld-room-title">Honey pot</h3>
       <p className="ld-muted">An old chest, its lock long rusted through.</p>
       {t.relic ? (
         <RelicCard id={t.relic}>
@@ -1740,7 +1740,7 @@ function EndView({ run, onNew, onTitle }: { run: Run; onNew: () => void; onTitle
       <h3 className="ld-room-title">{won ? 'The Rat King runs off' : 'Time for a long nap'}</h3>
       <p className="ld-muted">
         {won
-          ? 'The Rat King drops his crown and scurries off down a drain. You carry the town’s fish back up into the light, and you get first pick.'
+          ? 'The Rat King drops his crown and scurries off down a drain. You carry the town’s honey back up into the light, and you get the first spoonful.'
           : isEndless(run)
             ? `The endless run ends at ${endlessLabel(totalFloor(run))}: ${totalFloor(run)} floors down.`
             : `The run ends on floor ${floorOf(run)}. The next run starts from the top with a fresh deck.`}

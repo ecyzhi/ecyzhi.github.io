@@ -456,7 +456,7 @@ export function scoreHand(run: Run, cards: Card[]): Score | null {
   if (has(run, 'whetstone') && (n === 'Pair' || n === 'Two pair' || n === 'Full house')) multParts.push({ v: 2, label: 'Scratching Post' });
   if (has(run, 'twin-fangs') && n === 'Two pair') multParts.push({ v: 4, label: 'Twin Mice' });
   if (has(run, 'triple-crown') && (n === 'Three of a kind' || n === 'Four of a kind')) multParts.push({ v: 3, label: 'Yarn Crown' });
-  if (has(run, 'straight-arrow') && (n === 'Straight' || n === 'Straight flush')) baseParts.push({ v: 12, label: 'Laser Dot' });
+  if (has(run, 'straight-arrow') && (n === 'Straight' || n === 'Straight flush')) baseParts.push({ v: 12, label: 'Shooting Star' });
   if (b && has(run, 'bone-dice') && b.playedThisTurn === 0) multParts.push({ v: 3, label: 'Morning Stretch' });
   if (has(run, 'colour-banner') && (n === 'Flush' || n === 'Straight flush')) timesParts.push({ v: 1.5, label: 'Rainbow Ribbon' });
   if (has(run, 'glow-moss') && n === 'High card') timesParts.push({ v: 3, label: 'Firefly Jar' });
@@ -840,7 +840,7 @@ export const EVENTS: EventDef[] = [
   {
     id: 'gambler',
     name: 'Card Shark',
-    text: 'A tiny fish in a bowl shuffles a deck. “Double or nothing, kitty?”',
+    text: 'A tiny fish in a bowl shuffles a deck. “Double or nothing, little bear?”',
     options: [
       {
         label: 'Play (50%: +70 gold, or lose 10 HP)',
@@ -916,8 +916,21 @@ export function chooseEvent(run: Run, i: number) {
 
 /* ---------- saving ---------- */
 
-const RUN_KEY = 'lantern-deep:run';
-const STATS_KEY = 'lantern-deep:stats';
+const RUN_KEY = 'sunpaw:run';
+const STATS_KEY = 'sunpaw:stats';
+
+// The game used to be called Lantern Deep: move its saves to the new keys once.
+try {
+  for (const k of ['run', 'stats', 'focus']) {
+    const old = localStorage.getItem(`lantern-deep:${k}`);
+    if (old !== null) {
+      if (localStorage.getItem(`sunpaw:${k}`) === null) localStorage.setItem(`sunpaw:${k}`, old);
+      localStorage.removeItem(`lantern-deep:${k}`);
+    }
+  }
+} catch {
+  /* storage may be off */
+}
 export interface Stats {
   runs: number;
   wins: number;

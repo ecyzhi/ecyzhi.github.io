@@ -7,7 +7,7 @@ export type Mod = 'ember' | 'glass' | 'echo' | 'gilded' | 'iron' | 'thorn' | 'mo
 export const SUITS: { id: Suit; name: string; text: string }[] = [
   { id: 'blade', name: 'Claw', text: 'Deals damage and adds +1 multiplier.' },
   { id: 'shield', name: 'Box', text: 'Its share of the score becomes block.' },
-  { id: 'herb', name: 'Catnip', text: 'Deals damage and heals 2 HP.' },
+  { id: 'herb', name: 'Honey', text: 'Deals damage and heals 2 HP.' },
   { id: 'rune', name: 'Star', text: 'Magic: its share of the damage ignores enemy block.' },
 ];
 
@@ -60,9 +60,9 @@ export const RELICS: RelicDef[] = [
   { id: 'ember-charm', name: 'Sunny Sill', text: 'Claw cards add +3 to the base when they score.', rarity: 'common', icon: 'sun' },
   { id: 'hearth-stone', name: 'Warm Blanket', text: 'Heal 3 HP at the end of each turn.', rarity: 'common', icon: 'hearth' },
   { id: 'tower-plate', name: 'Cardboard Fort', text: 'Start each fight with 12 block.', rarity: 'common', icon: 'shield' },
-  { id: 'herb-pouch', name: 'Catnip Pouch', text: 'Catnip cards heal 2 more.', rarity: 'common', icon: 'leaf' },
+  { id: 'herb-pouch', name: 'Honey Dipper', text: 'Honey cards heal 2 more.', rarity: 'common', icon: 'leaf' },
   { id: 'lucky-coin', name: 'Lucky Bell', text: 'Gain 8 more gold after each fight.', rarity: 'common', icon: 'coin' },
-  { id: 'straight-arrow', name: 'Laser Dot', text: '+12 to the base on a Straight.', rarity: 'common', icon: 'arrow' },
+  { id: 'straight-arrow', name: 'Shooting Star', text: '+12 to the base on a Straight.', rarity: 'common', icon: 'arrow' },
   { id: 'twin-fangs', name: 'Twin Mice', text: '+4 multiplier on Two pair.', rarity: 'common', icon: 'fang' },
   { id: 'triple-crown', name: 'Yarn Crown', text: '+3 multiplier on Three of a kind and Four of a kind.', rarity: 'uncommon', icon: 'crown' },
   { id: 'rune-lens', name: 'Sharp Claws', text: 'Claw cards add +2 multiplier instead of +1.', rarity: 'uncommon', icon: 'blade' },
@@ -71,7 +71,7 @@ export const RELICS: RelicDef[] = [
   { id: 'glow-moss', name: 'Firefly Jar', text: 'High card scores ×3.', rarity: 'uncommon', icon: 'moss' },
   { id: 'bone-dice', name: 'Morning Stretch', text: 'The first hand you play each turn gets +3 multiplier.', rarity: 'uncommon', icon: 'dice' },
   { id: 'thorn-bracer', name: 'Spiky Collar', text: 'When an enemy hit gets through your block, it takes 4 damage.', rarity: 'uncommon', icon: 'thorn' },
-  { id: 'iron-will', name: 'Loaf Mode', text: 'Keep half your block at the start of each turn.', rarity: 'uncommon', icon: 'anvil' },
+  { id: 'iron-will', name: 'Hibernate', text: 'Keep half your block at the start of each turn.', rarity: 'uncommon', icon: 'anvil' },
   { id: 'merchant-seal', name: 'Peddler’s Coupon', text: 'Peddler prices are 25% lower.', rarity: 'uncommon', icon: 'seal' },
   { id: 'hunter-mark', name: 'Pounce', text: 'The first hand of each fight scores ×2.', rarity: 'rare', icon: 'target' },
   { id: 'lantern-oil', name: 'Big Paws', text: 'Hold 9 cards instead of 8.', rarity: 'rare', icon: 'drop' },
@@ -111,7 +111,7 @@ export const ENEMIES: EnemyDef[] = [
   { id: 'spore-witch', name: 'Sneezy Skunk', hp: 380, tier: 'normal', text: 'One whiff and your paws feel weak.', moves: [{ weak: 2, atk: 16 }, { atk: 29 }, { heal: 42, blk: 30 }] },
   { id: 'barrow-ogre', name: 'Big Badger', hp: 830, tier: 'elite', text: 'Elite. Hits hard and gets grumpier.', moves: [{ atk: 40 }, { blk: 72, str: 3 }, { atk: 21, hits: 2 }] },
   { id: 'mirror-wraith', name: 'Magpie Thief', hp: 700, tier: 'elite', text: 'Elite. Dazzles you, then pecks many times.', moves: [{ weak: 2, atk: 23 }, { atk: 13, hits: 3 }, { blk: 60, dim: 1 }] },
-  { id: 'hollow-king', name: 'The Rat King', hp: 1660, tier: 'boss', text: 'Boss. He stole the town’s fish and hid them at the bottom of the sewers.', moves: [{ atk: 36, blk: 42 }, { atk: 16, hits: 3 }, { str: 3, blk: 90 }, { atk: 73 }, { weak: 2, dim: 1, atk: 21 }] },
+  { id: 'hollow-king', name: 'The Rat King', hp: 1660, tier: 'boss', text: 'Boss. He stole the town’s honey and hid it at the bottom of the sewers.', moves: [{ atk: 36, blk: 42 }, { atk: 16, hits: 3 }, { str: 3, blk: 90 }, { atk: 73 }, { weak: 2, dim: 1, atk: 21 }] },
 ];
 
 export const enemyById = (id: string) => ENEMIES.find((e) => e.id === id)!;

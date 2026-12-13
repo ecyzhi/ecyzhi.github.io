@@ -9,6 +9,7 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   // The tools hub is now the home page; keep old /tools/ links working.
-  redirects: { '/tools': '/#all' },
+  // Lantern Deep was renamed Sunpaw.
+  redirects: { '/tools': '/#all', '/games/lantern-deep': '/games/sunpaw/' },
   integrations: [react(), sitemap(), serviceWorker()],
 });

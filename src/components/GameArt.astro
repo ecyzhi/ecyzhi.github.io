@@ -1,13 +1,13 @@
 ---
 // Cover art for game cards, built from each game's own SVG sprites.
 import '@fontsource-variable/fredoka';
-import { EnemySprite, PlayerSprite } from '../games/lantern-deep/sprites';
+import { EnemySprite, PlayerSprite } from '../games/sunpaw/sprites';
 interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
 ---
-{slug === 'lantern-deep' && (
+{slug === 'sunpaw' && (
   <div class="cover ld-cover" aria-hidden="true">
     <div class="glow"></div>
     <div class="who"><PlayerSprite /></div>

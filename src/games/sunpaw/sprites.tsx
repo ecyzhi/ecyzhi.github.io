@@ -34,40 +34,47 @@ const Brows = ({ y, dx, cx = 80, c = '#1d1a24' }: { y: number; dx: number; cx?: 
 const ink = '#2a2230';
 
 export function PlayerSprite() {
+  const fur = '#3d3133';
+  const furHi = '#54454a';
+  const muzzle = '#e9b98a';
   return (
-    <svg viewBox="0 0 160 170" role="img" aria-label="Whiskers the cat">
+    <svg viewBox="0 0 160 170" role="img" aria-label="Madu the sun bear">
       <Shadow w={46} />
-      {/* tail */}
-      <path d="M100 142 Q132 140 130 110 Q128 92 116 96" stroke="#e8893c" strokeWidth="11" fill="none" strokeLinecap="round" />
-      <path d="M126 120 l-9 -3 M129 106 l-9 1" stroke="#c96a22" strokeWidth="3.5" strokeLinecap="round" />
       {/* body */}
-      <ellipse cx="72" cy="130" rx="33" ry="29" fill="#f4a259" />
-      <ellipse cx="72" cy="138" rx="18" ry="19" fill="#fff1de" />
-      <ellipse cx="54" cy="157" rx="11" ry="6" fill="#f4a259" />
-      <ellipse cx="90" cy="157" rx="11" ry="6" fill="#f4a259" />
-      <path d="M50 157 v-3 M54 158 v-3 M86 158 v-3 M90 157 v-3" stroke="#c96a22" strokeWidth="1.6" strokeLinecap="round" />
+      <ellipse cx="72" cy="128" rx="35" ry="31" fill={fur} />
+      <ellipse cx="62" cy="118" rx="16" ry="12" fill={furHi} opacity=".5" />
+      {/* the golden sun patch on her chest */}
+      <path d="M50 112 Q72 140 94 112 Q90 128 72 132 Q54 128 50 112Z" fill="#ffd24a" />
+      <path d="M54 114 Q72 134 90 114" stroke="#ffe98a" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <ellipse cx="54" cy="157" rx="12" ry="6.5" fill={fur} />
+      <ellipse cx="90" cy="157" rx="12" ry="6.5" fill={fur} />
+      <path d="M48 157 v-3 M53 158 v-3 M58 157 v-3 M85 157 v-3 M90 158 v-3 M95 157 v-3" stroke={muzzle} strokeWidth="1.8" strokeLinecap="round" />
       {/* lantern arm and lantern */}
-      <path d="M94 118 Q108 112 112 104" stroke="#f4a259" strokeWidth="11" fill="none" strokeLinecap="round" />
-      <circle cx="112" cy="104" r="6.5" fill="#fff1de" />
+      <path d="M96 118 Q108 112 112 104" stroke={fur} strokeWidth="12" fill="none" strokeLinecap="round" />
+      <circle cx="112" cy="104" r="7" fill={fur} />
       <path d="M118 96 v10" stroke="#7d5c00" strokeWidth="2" />
-      <circle cx="124" cy="124" r="20" fill="#ffe14d" opacity=".18" />
+      <circle cx="124" cy="124" r="22" fill="#ffe14d" opacity=".18" />
       <rect x="114" y="108" width="20" height="26" rx="6" fill="#ffe14d" />
       <rect x="114" y="108" width="20" height="26" rx="6" fill="none" stroke="#7d5c00" strokeWidth="2.2" />
       <path d="M124 115 q-4 6 0 12 q4 -6 0 -12z" fill="#fff6c4" />
       <path d="M112 107 h24 M112 135 h24" stroke="#7d5c00" strokeWidth="3" strokeLinecap="round" />
       <path d="M118 107 Q124 98 130 107" stroke="#7d5c00" strokeWidth="2" fill="none" />
       {/* head */}
-      <path d="M40 64 L44 26 L66 48Z" fill="#f4a259" />
-      <path d="M104 64 L100 26 L78 48Z" fill="#f4a259" />
-      <path d="M46 56 L48 36 L60 49Z M98 56 L96 36 L84 49Z" fill="#ffb3c1" />
-      <ellipse cx="72" cy="80" rx="38" ry="33" fill="#f4a259" />
-      <path d="M62 50 l3 10 M72 48 v11 M82 50 l-3 10" stroke="#c96a22" strokeWidth="3.5" strokeLinecap="round" />
-      <ellipse cx="72" cy="96" rx="17" ry="11" fill="#fff1de" />
-      <Eyes cx={72} y={82} dx={15} r={7.5} />
-      <Blush cx={72} y={95} dx={25} />
-      <path d="M69 90 h6 l-3 3z" fill="#ff7a93" />
-      <path d="M66 96 q3 4 6 0 q3 4 6 0" stroke={ink} strokeWidth="2" fill="none" strokeLinecap="round" />
-      <path d="M38 88 l-16 -3 M38 94 l-15 3 M106 88 l16 -3 M106 94 l15 3" stroke="#fff1de" strokeWidth="1.6" strokeLinecap="round" />
+      <circle cx="42" cy="54" r="13" fill={fur} />
+      <circle cx="102" cy="54" r="13" fill={fur} />
+      <circle cx="42" cy="54" r="6.5" fill={muzzle} />
+      <circle cx="102" cy="54" r="6.5" fill={muzzle} />
+      <ellipse cx="72" cy="82" rx="38" ry="34" fill={fur} />
+      <ellipse cx="60" cy="64" rx="14" ry="8" fill={furHi} opacity=".5" />
+      <ellipse cx="72" cy="98" rx="20" ry="14" fill={muzzle} />
+      <Eyes cx={72} y={80} dx={16} r={7} c="#120c10" />
+      <circle cx="56" cy="80" r="9.5" fill="none" stroke={furHi} strokeWidth="2" opacity=".6" />
+      <circle cx="88" cy="80" r="9.5" fill="none" stroke={furHi} strokeWidth="2" opacity=".6" />
+      <Blush cx={72} y={95} dx={26} />
+      <ellipse cx="72" cy="92" rx="6" ry="4.2" fill="#2a1d20" />
+      <circle cx="70" cy="90.6" r="1.4" fill="#fff" opacity=".7" />
+      <path d="M72 96 v3 M66 101 q6 5 12 0" stroke="#2a1d20" strokeWidth="2" fill="none" strokeLinecap="round" />
+      <path d="M70 103 q2 5 4 0" fill="#ff7a93" />
     </svg>
   );
 }
@@ -300,11 +307,12 @@ const ART: Record<string, () => ReactElement> = {
       <circle cx="80" cy="42" r="4.5" fill="#ff6b8a" />
       <circle cx="66" cy="46" r="3" fill="#7fd0ff" />
       <circle cx="94" cy="46" r="3" fill="#7fd0ff" />
-      {/* a fish on a stick for a sceptre */}
-      <path d="M30 150 L24 92" stroke="#8a6a4f" strokeWidth="4" strokeLinecap="round" />
-      <path d="M24 92 Q10 80 22 70 Q36 74 30 90Z" fill="#7fb8ff" />
-      <path d="M22 70 l-6 -8 l12 2z" fill="#7fb8ff" />
-      <circle cx="24" cy="80" r="1.8" fill={ink} />
+      {/* a honey dipper for a sceptre, still dripping */}
+      <path d="M30 150 L24 96" stroke="#8a6a4f" strokeWidth="4" strokeLinecap="round" />
+      <ellipse cx="23" cy="84" rx="10" ry="13" fill="#ffb347" />
+      <path d="M13 78 h20 M13 86 h20 M15 93 h16" stroke="#c97a1a" strokeWidth="2.5" strokeLinecap="round" />
+      <path d="M20 97 q-1 6 1 9 q2 -3 1 -9z" fill="#ffb347" />
+      <circle cx="19" cy="79" r="2" fill="#ffe1a8" />
     </>
   ),
 };
