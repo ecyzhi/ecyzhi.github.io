@@ -2,13 +2,14 @@
 // Cover art for game cards, built from each game's own SVG sprites.
 import '@fontsource-variable/fredoka';
 import { EnemySprite, PlayerSprite } from '../games/sunpaw/sprites';
+import stage from '../games/sunpaw/art/stage-dark.svg?url';
 interface Props {
   slug: string;
 }
 const { slug } = Astro.props;
 ---
 {slug === 'sunpaw' && (
-  <div class="cover ld-cover" aria-hidden="true">
+  <div class="cover ld-cover" aria-hidden="true" style={`background-image: url(${stage})`}>
     <div class="glow"></div>
     <div class="who"><PlayerSprite /></div>
     <div class="cards">
@@ -31,10 +32,7 @@ const { slug } = Astro.props;
     overflow: hidden;
   }
   .ld-cover {
-    background:
-      repeating-linear-gradient(0deg, transparent 0 34px, #1d2c35 34px 36px),
-      linear-gradient(transparent 82%, #1f4a4f 82%),
-      #16222a;
+    background: #1f2b33 center / cover no-repeat;
   }
   .glow {
     position: absolute;
@@ -49,7 +47,7 @@ const { slug } = Astro.props;
     position: relative;
     width: 34%;
   }
-  .cover .who :global(svg) {
+  .cover .who :global(img) {
     width: 100%;
     height: auto;
     display: block;
@@ -63,14 +61,14 @@ const { slug } = Astro.props;
     width: 30px;
     height: 42px;
     border-radius: 6px;
-    background: #1c1f25;
-    border: 1.5px solid currentColor;
+    background: #f3ecdc;
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
     display: grid;
     place-items: center;
     font: 700 18px 'Fredoka Variable', Fredoka, ui-rounded, sans-serif;
     margin: 0 -3px;
   }
-  .c.r { color: #ff8a80; transform: rotate(-10deg); }
-  .c.y { color: #ffe14d; transform: translateY(-4px); }
-  .c.b { color: #8db8ff; transform: rotate(10deg); }
+  .c.r { color: #d9534f; transform: rotate(-10deg); }
+  .c.y { color: #c98a10; transform: translateY(-4px); }
+  .c.b { color: #3f74c4; transform: rotate(10deg); }
 </style>
