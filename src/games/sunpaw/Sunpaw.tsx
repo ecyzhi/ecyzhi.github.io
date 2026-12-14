@@ -43,7 +43,7 @@ import {
   type Stats,
 } from './engine';
 import { Icon, iconPath } from './icons';
-import { EnemySprite, PlayerSprite } from './sprites';
+import { EnemySprite, PeddlerSprite, PlayerSprite } from './sprites';
 import { faqs, steps } from './help';
 import '@fontsource-variable/fredoka';
 import './game.css';
@@ -1605,6 +1605,9 @@ function ShopView({ run, act, onRemove }: { run: Run; act: Act; onRemove: () => 
   const s = run.shop!;
   return (
     <section className="ld-panel ld-room">
+      <span className="ld-peddler ld-sprite">
+        <PeddlerSprite />
+      </span>
       <h3 className="ld-room-title">Raccoon Peddler</h3>
       <p className="ld-muted">“Shiny things, fresh from the drains. Everything’s for sale.” You have {run.gold} gold.</p>
       <h4>Cards</h4>

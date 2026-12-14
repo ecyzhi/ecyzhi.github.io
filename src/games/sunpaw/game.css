@@ -10,7 +10,18 @@
   --blk: #8db8ff;
   --heal: #8fdc95;
   --buf: #f6c48a;
-  --stage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V200H0Z' fill='%2316222a'/%3E%3Cpath d='M0 40H400M0 80H400M0 120H400M0 160H400M40 0V40M120 0V40M200 0V40M280 0V40M360 0V40M0 40V80M80 40V80M160 40V80M240 40V80M320 40V80M40 80V120M120 80V120M200 80V120M280 80V120M360 80V120M80 120V160M160 120V160M240 120V160M320 120V160' stroke='%231d2c35' stroke-width='2' fill='none'/%3E%3Cpath d='M30 0V60Q30 72 42 72H70' stroke='%2322323c' stroke-width='10' fill='none'/%3E%3Cpath d='M330 0V90' stroke='%2322323c' stroke-width='12' fill='none'/%3E%3Cpath d='M0 178Q25 170 50 178T100 178T150 178T200 178T250 178T300 178T350 178T400 178V200H0Z' fill='%231f4a4f'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #16222a;
+  --stage: url('./art/stage-dark.svg') center / cover no-repeat, #1f2b33;
+  /* paper: cards, buttons and panels in the game are cut paper */
+  --paper: #f3ecdc;
+  --paper-hi: #fbf6ea;
+  --paper-ink: #3a2c24;
+  --paper-muted: #7a6a58;
+  --paper-edge: #d8ccb2;
+  --paper-shadow: rgba(0, 0, 0, 0.5);
+  --p-blade: #ff8a80;
+  --p-shield: #8db8ff;
+  --p-herb: #8fdc95;
+  --p-rune: #ffb347;
   --disp: 'Fredoka Variable', Fredoka, ui-rounded, 'Arial Rounded MT Bold', sans-serif;
   color: var(--text);
 }
@@ -23,7 +34,11 @@
   --blk: #1f5fae;
   --heal: #2f7d3a;
   --buf: #8f5200;
-  --stage: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V200H0Z' fill='%23e3ece6'/%3E%3Cpath d='M0 40H400M0 80H400M0 120H400M0 160H400M40 0V40M120 0V40M200 0V40M280 0V40M360 0V40M0 40V80M80 40V80M160 40V80M240 40V80M320 40V80M40 80V120M120 80V120M200 80V120M280 80V120M360 80V120M80 120V160M160 120V160M240 120V160M320 120V160' stroke='%23d3e0d8' stroke-width='2' fill='none'/%3E%3Cpath d='M30 0V60Q30 72 42 72H70' stroke='%23c9d8cf' stroke-width='10' fill='none'/%3E%3Cpath d='M330 0V90' stroke='%23c9d8cf' stroke-width='12' fill='none'/%3E%3Cpath d='M0 178Q25 170 50 178T100 178T150 178T200 178T250 178T300 178T350 178T400 178V200H0Z' fill='%23a9d3cf'/%3E%3C/svg%3E") center / 100% 100% no-repeat, #e3ece6;
+  --stage: url('./art/stage-light.svg') center / cover no-repeat, #dfe7e2;
+  --paper: #fffaf0;
+  --paper-hi: #ffffff;
+  --paper-edge: #e4d8bf;
+  --paper-shadow: rgba(60, 40, 20, 0.28);
 }
 
 .ld button {
@@ -292,10 +307,12 @@
 .ld-sprite {
   width: min(160px, 100%);
 }
-.ld-sprite svg {
+.ld-sprite img {
+  display: block;
   width: 100%;
   height: auto;
-  filter: drop-shadow(0 8px 6px rgba(0, 0, 0, 0.3));
+  -webkit-user-drag: none;
+  user-select: none;
 }
 .ld-hp i {
   position: absolute;
@@ -1152,7 +1169,7 @@ button.ld-intent {
   align-items: flex-end;
   justify-content: center;
 }
-.ld-stage .ld-sprite svg {
+.ld-stage .ld-sprite img {
   height: 100%;
   width: auto;
   max-width: min(220px, 100%);
@@ -1752,7 +1769,7 @@ button.ld-intent {
   border-radius: 10px;
   background: var(--stage);
 }
-.ld-gal-sprite svg {
+.ld-gal-sprite img {
   max-width: 64px;
   max-height: 72px;
 }
@@ -1895,4 +1912,163 @@ button.ld-intent {
   .ld-shard.b {
     animation: none;
   }
+}
+
+/* ---------- paper look ----------
+   Cards, buttons and panels are cut paper: cream sheets with a soft drop
+   shadow, dark ink, and suit discs in fixed paper colours, so they read the
+   same on the dark and the light site theme. */
+.ld-card {
+  background: var(--paper);
+  border: 0;
+  border-radius: 6px;
+  color: var(--paper-ink);
+  box-shadow: 0 3px 0 var(--paper-edge), 0 6px 10px var(--paper-shadow);
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.025) 0 1px, transparent 1px 3px);
+}
+.ld-card .ld-rank,
+.ld-card .ld-cr {
+  color: var(--paper-ink);
+}
+.ld-card .ld-sn {
+  color: var(--paper-muted);
+}
+.ld-card > svg {
+  box-sizing: content-box;
+  padding: 12%;
+  border-radius: 50%;
+  color: #2a1d14;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.3);
+}
+.ld-card.s-blade > svg { background: var(--p-blade); }
+.ld-card.s-shield > svg { background: var(--p-shield); }
+.ld-card.s-herb > svg { background: var(--p-herb); }
+.ld-card.s-rune > svg { background: var(--p-rune); }
+.ld-hand .ld-card > svg {
+  width: 30%;
+}
+.ld-card.small > svg {
+  padding: 4px;
+}
+.ld-card.has-mod {
+  outline: 1.5px dashed var(--paper-muted);
+  outline-offset: -5px;
+}
+.ld-card.m-glass {
+  background-color: color-mix(in srgb, var(--p-shield) 18%, var(--paper));
+}
+.ld-card.m-gilded {
+  box-shadow: 0 3px 0 var(--paper-edge), 0 0 0 2px var(--accent-fill), 0 6px 10px var(--paper-shadow);
+}
+.ld-card.scoring {
+  background-color: var(--paper-hi);
+}
+.ld-card .ld-bonus {
+  color: #a85600;
+}
+/* a little tilt, like cards dropped on a table */
+.ld-hand .ld-card:nth-child(4n + 1) { rotate: -1.5deg; }
+.ld-hand .ld-card:nth-child(4n + 2) { rotate: 1deg; }
+.ld-hand .ld-card:nth-child(4n + 3) { rotate: -0.6deg; }
+.ld-hand .ld-card:nth-child(4n) { rotate: 1.4deg; }
+/* picked: lifted and taped */
+.ld-card[aria-pressed='true'] {
+  border: 0;
+  box-shadow: 0 3px 0 var(--paper-edge), 0 0 0 2px var(--accent-fill), 0 12px 16px var(--paper-shadow);
+}
+.ld-card[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  top: -7px;
+  left: 50%;
+  width: 34%;
+  height: 12px;
+  translate: -50% 0;
+  rotate: -4deg;
+  background: color-mix(in srgb, var(--accent-fill) 85%, transparent);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  button.ld-card:not([aria-pressed='true']):hover {
+    box-shadow: 0 3px 0 var(--paper-edge), 0 8px 14px var(--paper-shadow);
+  }
+}
+
+.ld-btn {
+  border: 0;
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--paper-ink);
+  box-shadow: 0 3px 6px var(--paper-shadow);
+}
+.ld-btn:hover:not(:disabled) {
+  background: var(--paper-hi);
+}
+.ld-btn.ld-pri {
+  background: var(--accent-fill);
+  color: var(--on-accent);
+}
+.ld-btn.ld-ghost {
+  background: transparent;
+  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.ld-btn.ld-danger {
+  background: var(--paper);
+  color: #b4232f;
+  box-shadow: 0 3px 6px var(--paper-shadow);
+}
+.ld-actions .ld-btn small {
+  color: var(--paper-muted);
+}
+.ld-actions .ld-pri small {
+  color: inherit;
+}
+
+.ld-stage {
+  border: 5px solid var(--paper);
+  border-radius: 10px;
+  box-shadow: 0 6px 12px var(--paper-shadow);
+}
+.ld-stage::before {
+  display: none;
+}
+.ld-intent {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 0;
+  border-radius: 6px;
+  box-shadow: 0 2px 4px var(--paper-shadow);
+}
+.ld-score {
+  background: var(--paper);
+  color: var(--paper-ink);
+  border: 0;
+  border-radius: 8px;
+  box-shadow: 0 4px 8px var(--paper-shadow);
+  --text: var(--paper-ink);
+  --muted: var(--paper-muted);
+  --faint: var(--paper-muted);
+  --surface: var(--paper-hi);
+  --surface-2: #e8dfcb;
+  --line: var(--paper-edge);
+  --accent: #8a5a00;
+}
+/* things printed on paper use the darker suit inks */
+.ld-intent,
+.ld-score {
+  --blade: #b4232f;
+  --shield: #1f5fae;
+  --herb: #2f7d3a;
+  --rune: #a85600;
+  --hp: #c2362b;
+  --blk: #1f5fae;
+  --heal: #2f7d3a;
+  --buf: #8f5200;
+}
+
+.ld-peddler {
+  float: right;
+  width: 96px;
+  margin: -8px 0 4px 12px;
 }
