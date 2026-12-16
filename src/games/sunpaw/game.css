@@ -1170,10 +1170,15 @@ button.ld-intent {
   justify-content: center;
 }
 .ld-stage .ld-sprite img {
+  display: block;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-width: min(220px, 100%);
+  max-width: min(280px, 100%);
   max-height: 280px;
+  object-fit: contain;
+  object-position: center bottom;
+  position: relative;
+  z-index: 1;
 }
 .ld-name {
   font-family: var(--disp);
@@ -2306,19 +2311,27 @@ button.ld-intent {
 .ld-ent.shake .ld-sprite img {
   animation: ld-hit 0.35s;
 }
+.ld-ent.ld-enemy.ld-dying {
+  animation: ld-enemy-fade 0.65s ease forwards;
+  pointer-events: none;
+}
+.ld-ent.ld-enemy.ld-dying .ld-sprite {
+  animation: none;
+}
 .ld-ent.has-block .ld-sprite::after {
   content: '';
   position: absolute;
   left: 50%;
-  bottom: 2%;
-  width: min(78%, 168px);
+  top: 50%;
+  width: min(78%, 190px);
   aspect-ratio: 1;
-  translate: -50% 0;
+  translate: -50% -50%;
   border-radius: 50%;
   border: 2px solid rgba(158, 198, 255, 0.65);
   background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.28), transparent 42%);
   box-shadow: inset 0 0 18px rgba(120, 170, 255, 0.25), 0 0 14px rgba(120, 170, 255, 0.28);
   pointer-events: none;
+  z-index: 0;
 }
 @keyframes ld-breathe {
   50% {
@@ -2341,6 +2354,15 @@ button.ld-intent {
   }
   100% {
     filter: none;
+  }
+}
+@keyframes ld-enemy-fade {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
   }
 }
 
@@ -2368,28 +2390,12 @@ button.ld-intent {
   }
 }
 
-/* cards: corner pips, a suit watermark, a small deal animation */
+/* cards: corner pips and a small deal animation */
 .ld-card {
   --blade: #b4232f;
   --shield: #1f5fae;
   --herb: #2f7d3a;
   --rune: #a85600;
-}
-.ld-watermark {
-  position: absolute;
-  inset: 4%;
-  display: grid;
-  place-items: center;
-  opacity: 0.16;
-  color: var(--c);
-  pointer-events: none;
-}
-.ld-watermark svg {
-  width: 72%;
-  height: auto;
-}
-.ld-card.small .ld-watermark {
-  display: none;
 }
 .ld-cr {
   display: inline-flex;
@@ -2494,6 +2500,10 @@ button.ld-intent {
   .ld-stage .ld-sprite,
   .ld-stage::after {
     animation: none;
+  }
+  .ld-ent.ld-enemy.ld-dying {
+    animation: none;
+    opacity: 0;
   }
   .ld-ghost {
     animation: none;

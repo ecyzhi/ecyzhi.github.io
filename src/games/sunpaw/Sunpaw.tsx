@@ -67,12 +67,20 @@ export default function Sunpaw() {
   const [picker, setPicker] = useState<Picker>(null);
   const [confirmQuit, setConfirmQuit] = useState(false);
   const [bySuit, setBySuit] = useState(false);
+  const [battleEnding, setBattleEnding] = useState(false);
   const runRef = useRef(run);
   runRef.current = run;
   const floatKey = useRef(0);
+  const endTimer = useRef<number | null>(null);
   const topRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => saveRun(run), [run]);
+  useEffect(
+    () => () => {
+      if (endTimer.current) clearTimeout(endTimer.current);
+    },
+    [],
+  );
 
   // During a run the game fills the screen: the page hides its breadcrumb,
   // How to play, questions and footer (see the page's styles).
@@ -84,7 +92,7 @@ export default function Sunpaw() {
   }, [inRun]);
 
   // In portrait the fight and the map fit exactly, so the page doesn't scroll at all.
-  const locked = inRun && (run?.screen === 'battle' || run?.screen === 'map');
+  const locked = inRun && (run?.screen === 'battle' || run?.screen === 'map' || battleEnding);
   useEffect(() => {
     document.documentElement.classList.toggle('ld-locked', locked);
     if (locked) window.scrollTo({ top: 0 });
@@ -129,8 +137,24 @@ export default function Sunpaw() {
     if (!prev) return;
     const next = structuredClone(prev);
     const fx = fn(next);
+    const enemyDied =
+      prev.screen === 'battle' &&
+      (next.screen === 'reward' || next.screen === 'won') &&
+      next.battle != null &&
+      next.battle.enemy.hp <= 0;
     runRef.current = next;
     setRun(next);
+    if (enemyDied) {
+      if (endTimer.current) clearTimeout(endTimer.current);
+      setBattleEnding(true);
+      endTimer.current = window.setTimeout(
+        () => {
+          endTimer.current = null;
+          setBattleEnding(false);
+        },
+        reduceMotion() ? 0 : 650,
+      );
+    }
     if (next.screen !== prev.screen) {
       setSel([]);
       if (next.screen === 'over' || next.screen === 'won') {
@@ -163,6 +187,8 @@ export default function Sunpaw() {
     runRef.current = r;
     setRun(r);
     setSel([]);
+    if (endTimer.current) clearTimeout(endTimer.current);
+    setBattleEnding(false);
     setPlaying(true);
   }
 
@@ -183,9 +209,11 @@ export default function Sunpaw() {
     );
   }
 
+  const inBattle = run.screen === 'battle' || battleEnding;
+
   // In a fight: how many cards are left to draw, and which deck cards are out of the draw pile.
   const pile =
-    run.screen === 'battle' && run.battle
+    inBattle && run.battle
       ? (() => {
           const inDraw = new Set(run.battle.draw.map((c) => c.id));
           return { left: run.battle.draw.length, drawn: new Set(run.deck.filter((c) => !inDraw.has(c.id)).map((c) => c.id)) };
@@ -193,7 +221,7 @@ export default function Sunpaw() {
       : null;
 
   return (
-    <div className={`ld ld-fit${run.screen === 'battle' || run.screen === 'map' ? ' ld-fill' : ''}`} ref={topRef}>
+    <div className={`ld ld-fit${inBattle || run.screen === 'map' ? ' ld-fill' : ''}`} ref={topRef}>
       <div className="ld-top">
         <div className="ld-stats">
           <span className="ld-stat" title="Health">
@@ -248,7 +276,7 @@ export default function Sunpaw() {
         </div>
       ))}
       {run.screen === 'map' && <MapView run={run} onEnter={(id) => act((r) => enterNode(r, id))} />}
-      {run.screen === 'battle' && (
+      {inBattle && (
         <BattleView
           run={run}
           sel={sel}
@@ -256,6 +284,7 @@ export default function Sunpaw() {
           floats={floats}
           bySuit={bySuit}
           setBySuit={setBySuit}
+          dying={battleEnding}
           onPlay={() => {
             const ids = sel;
             setSel([]);
@@ -272,7 +301,7 @@ export default function Sunpaw() {
           }}
         />
       )}
-      {run.screen === 'reward' && <RewardView run={run} act={act} />}
+      {run.screen === 'reward' && !battleEnding && <RewardView run={run} act={act} />}
       {run.screen === 'shop' && (
         <ShopView
           run={run}
@@ -301,7 +330,9 @@ export default function Sunpaw() {
       )}
       {run.screen === 'event' && <EventView run={run} act={act} />}
       {run.screen === 'treasure' && <TreasureView run={run} act={act} />}
-      {(run.screen === 'over' || run.screen === 'won') && <EndView run={run} onNew={() => startNew(run.mode ?? 'story')} onTitle={() => setPlaying(false)} />}
+      {(run.screen === 'over' || run.screen === 'won') && !battleEnding && (
+        <EndView run={run} onNew={() => startNew(run.mode ?? 'story')} onTitle={() => setPlaying(false)} />
+      )}
 
       {showDeck && (
         <Modal
@@ -781,11 +812,12 @@ function BattleView(props: {
   floats: Float[];
   bySuit: boolean;
   setBySuit: (b: boolean) => void;
+  dying: boolean;
   onPlay: () => void;
   onDiscard: () => void;
   onEnd: () => void;
 }) {
-  const { run, sel, setSel, floats, bySuit, setBySuit, onPlay, onDiscard, onEnd } = props;
+  const { run, sel, setSel, floats, bySuit, setBySuit, dying, onPlay, onDiscard, onEnd } = props;
   const b = run.battle!;
   const e = b.enemy;
   const def = enemyById(e.id);
@@ -794,7 +826,7 @@ function BattleView(props: {
   const score = useMemo(() => scoreHand(run, chosen), [run, sel]); // eslint-disable-line react-hooks/exhaustive-deps
   const scoring = new Set(score?.scoring ?? []);
   const hand = [...b.hand].sort((a, c) => (bySuit ? a.s.localeCompare(c.s) || a.r - c.r : a.r - c.r || a.s.localeCompare(c.s)));
-  const busy = b.plays === 0;
+  const busy = b.plays === 0 || dying;
   const prevHp = useRef({ p: run.hp, e: e.hp });
   const [shake, setShake] = useState<'p' | 'e' | null>(null);
   const [lunge, setLunge] = useState<'p' | 'e' | null>(null);
@@ -910,7 +942,7 @@ function BattleView(props: {
             </button>
             <Floats list={floats} target="player" />
           </div>
-          <div className={`ld-ent ld-enemy ld-${def.tier}${shake === 'e' ? ' shake' : ''}${lunge === 'e' ? ' ld-lunge' : ''}${e.blk > 0 ? ' has-block' : ''}`}>
+          <div className={`ld-ent ld-enemy ld-${def.tier}${shake === 'e' ? ' shake' : ''}${lunge === 'e' ? ' ld-lunge' : ''}${e.blk > 0 ? ' has-block' : ''}${dying ? ' ld-dying' : ''}`}>
             <button type="button" className="ld-ent-btn" onClick={() => openInfo('enemy')} aria-label={`${def.name}: show its moves and effects`}>
               <span className="ld-sprite">
                 <EnemySprite id={e.id} name={def.name} />
@@ -984,7 +1016,7 @@ function BattleView(props: {
           <button type="button" className="ld-btn" disabled={busy} onClick={onEnd}>
             End turn<small className="ld-hide-sm">enemy acts</small>
           </button>
-          <button type="button" className="ld-btn ld-pri" disabled={!score || !b.plays} onClick={playNow}>
+          <button type="button" className="ld-btn ld-pri" disabled={!score || !b.plays || dying} onClick={playNow}>
             Play hand<small>{b.plays} left</small>
           </button>
           <button type="button" className="ld-btn" disabled={!sel.length || !b.discs || busy} onClick={onDiscard}>
@@ -1325,9 +1357,6 @@ function CardView({ card, selected, scoring, onClick, small, faded, index }: { c
   const style = index != null ? ({ ['--i' as string]: index } as CSSProperties) : undefined;
   const inner = (
     <>
-      <span className="ld-watermark" aria-hidden="true">
-        <Icon name={card.s} size={64} />
-      </span>
       <span className="ld-cr mono" aria-hidden="true">
         {card.r}
         <Icon name={card.s} size={small ? 8 : 10} />
