@@ -10,7 +10,7 @@
   --blk: #8db8ff;
   --heal: #8fdc95;
   --buf: #f6c48a;
-  --stage: url('./art/stage-dark.svg') center / cover no-repeat, #1f2b33;
+  --stage: url('./art/backgrounds/stage-dark.webp') center / cover no-repeat, #1f2b33;
   /* paper: cards, buttons and panels in the game are cut paper */
   --paper: #f3ecdc;
   --paper-hi: #fbf6ea;
@@ -34,7 +34,7 @@
   --blk: #1f5fae;
   --heal: #2f7d3a;
   --buf: #8f5200;
-  --stage: url('./art/stage-light.svg') center / cover no-repeat, #dfe7e2;
+  --stage: url('./art/backgrounds/stage-light.webp') center / cover no-repeat, #dfe7e2;
   --paper: #fffaf0;
   --paper-hi: #ffffff;
   --paper-edge: #e4d8bf;
@@ -1170,10 +1170,15 @@ button.ld-intent {
   justify-content: center;
 }
 .ld-stage .ld-sprite img {
+  display: block;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-width: min(220px, 100%);
+  max-width: min(280px, 100%);
   max-height: 280px;
+  object-fit: contain;
+  object-position: center bottom;
+  position: relative;
+  z-index: 1;
 }
 .ld-name {
   font-family: var(--disp);
@@ -1282,7 +1287,7 @@ button.ld-intent {
   font-size: clamp(16px, 4.4vw, 28px);
   line-height: 1;
 }
-.ld-hand .ld-card svg {
+.ld-hand .ld-card > svg {
   width: 44%;
   height: auto;
 }
@@ -1568,7 +1573,7 @@ button.ld-intent {
   .ld-rank {
     font-size: clamp(18px, 6vw, 26px);
   }
-  .ld-hand .ld-card svg {
+  .ld-hand .ld-card > svg {
     width: 34%;
   }
   .ld-cr {
@@ -2071,4 +2076,440 @@ button.ld-intent {
   float: right;
   width: 96px;
   margin: -8px 0 4px 12px;
+}
+
+/* ---------- painted stage, moving sprites and paper rooms ---------- */
+
+/* the title is a framed felt illustration */
+.ld-title-art {
+  background: #1b242b url('./art/backgrounds/title.webp') center / cover no-repeat;
+  height: 100%;
+}
+.ld-logo {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  align-self: flex-start;
+  padding-bottom: 10px;
+}
+.ld-logo-mark {
+  flex: none;
+  width: 0.72em;
+  height: 0.72em;
+  color: var(--accent);
+}
+.ld-logo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% - 0.72em - 12px);
+  height: 3px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, transparent 6px 10px);
+  opacity: 0.75;
+}
+
+/* paper rooms, map and side panels */
+.ld-panel,
+.ld-side,
+.ld-sheet {
+  background-color: var(--paper-hi);
+  background-image: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.018) 0 1px, transparent 1px 3px);
+  border: 0;
+  border-radius: 10px;
+  box-shadow: 0 4px 10px var(--paper-shadow);
+  color: var(--paper-ink);
+  --text: var(--paper-ink);
+  --muted: var(--paper-muted);
+  --faint: var(--paper-muted);
+  --surface: var(--paper);
+  --surface-2: #e8dfcb;
+  --surface-dim: var(--paper);
+  --line: var(--paper-edge);
+  --line-soft: var(--paper-edge);
+  --line-strong: #b6a486;
+  --icon: #4a3a2f;
+  --accent: #8a5a00;
+  --shadow: var(--paper-shadow);
+  --shadow-strong: var(--paper-shadow);
+  --hp: #c2362b;
+  --blk: #1f5fae;
+  --heal: #2f7d3a;
+  --buf: #8f5200;
+  --blade: #b4232f;
+  --shield: #1f5fae;
+  --herb: #2f7d3a;
+  --rune: #a85600;
+}
+.ld-sheet {
+  border-radius: 18px 18px 0 0;
+}
+.ld-side .ld-tabs {
+  background: var(--paper-hi);
+}
+.ld-sheet .ld-sheet-body {
+  background: var(--paper-hi);
+}
+
+/* map: a hand-drawn paper sewer map */
+.ld-map {
+  color: var(--paper-ink);
+  --text: var(--paper-ink);
+  --muted: var(--paper-muted);
+  --surface: var(--paper-hi);
+  --surface-2: #e8dfcb;
+  --line-strong: #b6a486;
+  --icon: #4a3a2f;
+  --accent: #8a5a00;
+  --hp: #c2362b;
+  background:
+    radial-gradient(90% 60% at 10% 6%, rgba(138, 90, 0, 0.09), transparent 60%),
+    radial-gradient(80% 60% at 92% 94%, rgba(47, 125, 58, 0.09), transparent 60%),
+    repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.028) 0 1px, transparent 1px 4px),
+    var(--paper);
+  border: 1px solid var(--paper-edge);
+  box-shadow: inset 0 0 30px rgba(58, 44, 36, 0.12);
+}
+.ld-floor-guide line {
+  stroke: color-mix(in srgb, var(--line-strong) 35%, transparent);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+.ld-floor-guide text {
+  fill: color-mix(in srgb, var(--line-strong) 92%, transparent);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.4px;
+}
+.ld-floor-guide.here line {
+  stroke: color-mix(in srgb, var(--accent) 60%, transparent);
+}
+.ld-floor-guide.here text {
+  fill: var(--accent);
+  font-weight: 700;
+}
+.ld-node .ld-dot {
+  fill: #f2ead7;
+  stroke: #b6a486;
+  stroke-width: 2;
+}
+.ld-node.t-fight .ld-dot { fill: #f5d8d1; }
+.ld-node.t-elite .ld-dot { fill: #f1dfc9; }
+.ld-node.t-event .ld-dot { fill: #dde5f4; }
+.ld-node.t-camp .ld-dot { fill: #e3eedb; }
+.ld-node.t-shop .ld-dot { fill: #f0e0be; }
+.ld-node.t-treasure .ld-dot { fill: #f8e6ae; }
+.ld-node.t-boss .ld-dot { fill: #f0cdc6; }
+.ld-node .ld-glyph { stroke: #4a3a2f; }
+.ld-node.t-elite .ld-glyph,
+.ld-node.t-boss .ld-glyph { stroke: #8f2f26; }
+.ld-node.t-event .ld-glyph { stroke: #334a7a; }
+.ld-node.t-camp .ld-glyph { stroke: #2f6b3c; }
+.ld-node.t-shop .ld-glyph { stroke: #7a4a1f; }
+.ld-node.t-treasure .ld-glyph { stroke: #8a5a00; }
+.ld-node.visited .ld-dot,
+.ld-node.can .ld-dot {
+  fill: var(--paper-hi);
+}
+.ld-node.visited .ld-dot {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+.ld-node.visited .ld-glyph { stroke: #3a2c24; }
+.ld-node.can .ld-dot {
+  stroke: var(--accent);
+  stroke-width: 3;
+}
+.ld-node.can .ld-glyph { stroke: #2b211b; }
+.ld-node.can:hover .ld-dot,
+.ld-node.can:focus-visible .ld-dot {
+  fill: #f6d99a;
+}
+.ld-node.ld-here .ld-dot { stroke: #1c1712; stroke-width: 3.5; }
+.ld-node.ld-far { opacity: 0.38; }
+.ld-halo { fill: color-mix(in srgb, #e8b21c 36%, transparent); }
+.ld-where-bg {
+  fill: var(--paper-hi);
+  stroke: var(--accent);
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+/* stage: soft depth, floating motes, lively sprites */
+.ld-stage {
+  background-position: center 58%;
+}
+.ld-stage::before {
+  display: block;
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(110% 80% at 50% 100%, rgba(0, 0, 0, 0.26), transparent 60%),
+    radial-gradient(45% 40% at 20% 18%, rgba(255, 205, 120, 0.2), transparent 70%);
+}
+.ld-stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image:
+    radial-gradient(circle, rgba(255, 228, 175, 0.65) 0 1.2px, transparent 1.8px),
+    radial-gradient(circle, rgba(255, 228, 175, 0.4) 0 1px, transparent 1.5px);
+  background-size: 62px 62px, 97px 97px;
+  background-position: 0 0, 31px 44px;
+  animation: ld-dust 22s linear infinite;
+}
+@keyframes ld-dust {
+  to {
+    background-position: 62px -62px, -66px -97px;
+  }
+}
+.ld-stage > .ld-ent {
+  z-index: 2;
+}
+.ld-stage > .ld-chips {
+  z-index: 3;
+}
+.ld-stage .ld-ent-stats,
+.ld-stage .ld-name {
+  color: #f7f3ea;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.55);
+}
+.ld-stage .ld-sprite {
+  position: relative;
+  transform-origin: 50% 100%;
+  animation: ld-breathe 3.6s ease-in-out infinite;
+}
+.ld-stage .ld-ent.ld-enemy .ld-sprite {
+  animation-duration: 4.2s;
+  animation-delay: -1.8s;
+}
+.ld-stage .ld-sprite img {
+  transform-origin: 50% 100%;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+.ld-ent.ld-elite .ld-sprite img {
+  transform: scale(1.12);
+}
+.ld-ent.ld-boss .ld-sprite img {
+  transform: scale(1.24);
+  filter: drop-shadow(0 0 16px rgba(255, 193, 92, 0.45));
+}
+.ld-ent.ld-lunge .ld-sprite {
+  animation: ld-lunge-r 0.42s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+.ld-ent.ld-enemy.ld-lunge .ld-sprite {
+  animation-name: ld-lunge-l;
+}
+.ld-ent.shake .ld-sprite img {
+  animation: ld-hit 0.35s;
+}
+.ld-ent.ld-enemy.ld-dying {
+  animation: ld-enemy-fade 0.65s ease forwards;
+  pointer-events: none;
+}
+.ld-ent.ld-enemy.ld-dying .ld-sprite {
+  animation: none;
+}
+.ld-ent.has-block .ld-sprite::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(78%, 190px);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  border: 2px solid rgba(158, 198, 255, 0.65);
+  background: radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.28), transparent 42%);
+  box-shadow: inset 0 0 18px rgba(120, 170, 255, 0.25), 0 0 14px rgba(120, 170, 255, 0.28);
+  pointer-events: none;
+  z-index: 0;
+}
+@keyframes ld-breathe {
+  50% {
+    transform: translateY(-1.5%) scaleY(1.018);
+  }
+}
+@keyframes ld-lunge-r {
+  30% {
+    transform: translate(22px, -4px) rotate(3deg);
+  }
+}
+@keyframes ld-lunge-l {
+  30% {
+    transform: translate(-22px, -4px) rotate(-3deg);
+  }
+}
+@keyframes ld-hit {
+  20% {
+    filter: brightness(1.8) saturate(1.15);
+  }
+  100% {
+    filter: none;
+  }
+}
+@keyframes ld-enemy-fade {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(6px) scale(0.98);
+  }
+}
+
+/* health bars: a pale lagging trail behind the red fill */
+.ld-hp .ld-hp-lag {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: rgba(255, 255, 255, 0.85);
+  transition: width 0.45s 0.25s ease-out;
+  z-index: 0;
+}
+.ld-hp .ld-hp-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: var(--hp);
+  transition: width 0.25s ease-out;
+  z-index: 1;
+}
+.ld-hp.low .ld-hp-fill {
+  animation: ld-low 0.85s ease-in-out infinite;
+}
+@keyframes ld-low {
+  50% {
+    filter: brightness(1.5);
+  }
+}
+
+/* cards: corner pips and a small deal animation */
+.ld-card {
+  --blade: #b4232f;
+  --shield: #1f5fae;
+  --herb: #2f7d3a;
+  --rune: #a85600;
+}
+.ld-cr {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  line-height: 1;
+}
+.ld-cr svg {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+.ld-card .ld-cr {
+  color: var(--c);
+}
+@keyframes ld-deal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+}
+@keyframes ld-total-pop {
+  from {
+    transform: scale(0.7);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ld-hand .ld-card {
+    animation: ld-deal 0.36s cubic-bezier(0.2, 0.8, 0.3, 1) backwards;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .ld-total {
+    animation: ld-total-pop 0.28s ease;
+  }
+}
+
+/* a played card lifts off the hand and fades over the stage */
+.ld-fight {
+  position: relative;
+}
+.ld-played {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+.ld-ghost {
+  position: absolute;
+  top: 16%;
+  left: calc(50% + var(--off, 0) * 22px);
+  width: clamp(44px, 6vw, 66px);
+  animation: ld-ghost 0.68s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+  animation-delay: calc(var(--i, 0) * 35ms);
+}
+.ld-ghost .ld-card {
+  width: 100%;
+}
+@keyframes ld-ghost {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 26px) scale(0.9) rotate(-3deg);
+  }
+  30% {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1.12) rotate(-1deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -46px) scale(1.02) rotate(3deg);
+  }
+}
+
+/* little portraits in the enemy/player info tabs */
+.ld-info-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 2px 0 8px;
+}
+.ld-info-head .ld-info-title {
+  margin: 0;
+}
+.ld-info-avatar {
+  flex: none;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--paper-edge);
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.ld-info-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-stage .ld-sprite,
+  .ld-stage::after {
+    animation: none;
+  }
+  .ld-ent.ld-enemy.ld-dying {
+    animation: none;
+    opacity: 0;
+  }
+  .ld-ghost {
+    animation: none;
+    top: 30%;
+  }
+  .ld-hp.low .ld-hp-fill {
+    animation: none;
+  }
 }

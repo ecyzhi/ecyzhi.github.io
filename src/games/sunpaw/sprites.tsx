@@ -1,21 +1,20 @@
-// Felt sprites, drawn in code by scripts/sunpaw-felt.py into ./art/.
-// Each one is an SVG file shown with <img>: the browser paints its felt
-// filters once and then treats it as a picture, so moving or shaking a
-// sprite stays cheap on phones. Ids are the original enemy ids, kept so
-// saved runs still load.
+// Felt sprites, illustrated and keyed to WebP under ./art/sprites/.
+// Each one is shown with <img>: the browser decodes the picture once and
+// can then move or shake it cheaply on phones. Ids are the original enemy
+// ids, kept so saved runs still load.
 
-import beru from './art/beru.svg?url';
-import toad from './art/bog-wight.svg?url';
-import moth from './art/lantern-moth.svg?url';
-import bats from './art/cave-bats.svg?url';
-import pup from './art/ash-hound.svg?url';
-import turtle from './art/mire-troll.svg?url';
-import hedgehog from './art/rust-sentinel.svg?url';
-import skunk from './art/spore-witch.svg?url';
-import badger from './art/barrow-ogre.svg?url';
-import magpie from './art/mirror-wraith.svg?url';
-import ratKing from './art/hollow-king.svg?url';
-import raccoon from './art/raccoon.svg?url';
+import beru from './art/sprites/beru.webp?url';
+import toad from './art/sprites/bog-wight.webp?url';
+import moth from './art/sprites/lantern-moth.webp?url';
+import bats from './art/sprites/cave-bats.webp?url';
+import pup from './art/sprites/ash-hound.webp?url';
+import turtle from './art/sprites/mire-troll.webp?url';
+import hedgehog from './art/sprites/rust-sentinel.webp?url';
+import skunk from './art/sprites/spore-witch.webp?url';
+import badger from './art/sprites/barrow-ogre.webp?url';
+import magpie from './art/sprites/mirror-wraith.webp?url';
+import ratKing from './art/sprites/hollow-king.webp?url';
+import raccoon from './art/sprites/raccoon.webp?url';
 
 const ART: Record<string, string> = {
   'bog-wight': toad,
@@ -31,8 +30,11 @@ const ART: Record<string, string> = {
 };
 
 const Sprite = ({ src, label }: { src: string; label: string }) => (
-  <img className="ld-felt" src={src} alt={label} width={200} height={205} draggable={false} decoding="async" />
+  <img className="ld-felt" src={src} alt={label} width={384} height={384} draggable={false} decoding="async" />
 );
+
+/** Beru's art, also used as the "you are here" marker on the sewer map. */
+export const beruArt = beru;
 
 export function PlayerSprite() {
   return <Sprite src={beru} label="Beru the sun bear" />;
