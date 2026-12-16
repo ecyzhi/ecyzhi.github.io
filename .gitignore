@@ -1,5 +1,7 @@
 node_modules/
 dist/
 .astro/
+.npm-cache/
+.pnpm-store/
 .DS_Store
 *.log

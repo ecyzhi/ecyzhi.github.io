@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement, type ReactNode } from 'react';
 import { ENEMIES, HANDS, MODS, RELICS, SUITS, enemyById, relicById, type EnemyTier, type Intent, type Mod, type Rarity, type Suit } from './data';
 import {
   EVENTS,
@@ -43,7 +43,7 @@ import {
   type Stats,
 } from './engine';
 import { Icon, iconPath } from './icons';
-import { EnemySprite, PeddlerSprite, PlayerSprite } from './sprites';
+import { beruArt, EnemySprite, PeddlerSprite, PlayerSprite } from './sprites';
 import { faqs, steps } from './help';
 import '@fontsource-variable/fredoka';
 import './game.css';
@@ -423,22 +423,32 @@ export default function Sunpaw() {
 
 /* ---------- title ---------- */
 
+function SunPawMark() {
+  return (
+    <svg className="ld-logo-mark" viewBox="0 0 32 32" aria-hidden="true">
+      <g stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+        <path d="M16 2v3M16 27v3M2 16h3M27 16h3M6 6l2 2M24 24l2 2M26 6l-2 2M8 24l-2 2" />
+      </g>
+      <g fill="currentColor">
+        <ellipse cx="16" cy="20" rx="6.2" ry="5" />
+        <ellipse cx="10" cy="13.5" rx="2.4" ry="3" />
+        <ellipse cx="15" cy="11.5" rx="2.4" ry="3.2" />
+        <ellipse cx="20" cy="12" rx="2.4" ry="3.2" />
+        <ellipse cx="23.2" cy="16" rx="2.2" ry="2.8" />
+      </g>
+    </svg>
+  );
+}
+
 function Title({ run, stats, onNew, onEndless, onContinue, onGallery, children }: { run: Run | null; stats: Stats; onNew: () => void; onEndless: () => void; onContinue: () => void; onGallery: () => void; children?: ReactNode }) {
   return (
     <div className="ld ld-title">
-      <div className="ld-title-art">
-        <div className="ld-glow" />
-        <div className="ld-title-sprites">
-          <div className="ld-sprite">
-            <PlayerSprite />
-          </div>
-          <div className="ld-sprite ld-far">
-            <EnemySprite id="hollow-king" name="The Rat King" />
-          </div>
-        </div>
-      </div>
+      <div className="ld-title-art" role="img" aria-label="Beru the baby sun bear facing the Rat King across a golden-lit sewer." />
       <div className="ld-title-body">
-        <h2 className="ld-logo">Sunpaw</h2>
+        <h2 className="ld-logo">
+          Sunpaw
+          <SunPawMark />
+        </h2>
         <p className="ld-muted">One baby sun bear, twelve floors of sewer, forty cards. Play poker hands to win back the town’s honey from the Rat King.</p>
         <div className="ld-row">
           {run && (
@@ -496,6 +506,9 @@ function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) 
     return { x: 50 + n.col * 100 + jitter, y: (FLOORS - n.floor) * ROW + 44 };
   };
   const walked = new Set(run.path.slice(1).map((id, i) => `${run.path[i]}>${id}`));
+  const here = run.path.length ? run.map[run.path[run.path.length - 1]] : null;
+  const curFloor = here?.floor ?? 0;
+  const nextFloor = can.length ? run.map[can[0]].floor : curFloor + 1;
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
     // Centre the rooms you can enter now. Floor 1 is at the bottom.
@@ -515,6 +528,17 @@ function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) 
       </div>
       <div className="ld-map" ref={wrap}>
         <svg viewBox={`0 0 ${W} ${H}`} role="group" aria-label="Sewer map">
+          {Array.from({ length: FLOORS }, (_, i) => i + 1).map((f) => {
+            const y = (FLOORS - f) * ROW + 44;
+            return (
+              <g key={`floor-${f}`} className={`ld-floor-guide${f === curFloor ? ' here' : ''}`} aria-hidden="true">
+                <line x1={26} y1={y} x2={374} y2={y} />
+                <text x={396} y={y + 4} textAnchor="end">
+                  F{String(f).padStart(2, '0')}
+                </text>
+              </g>
+            );
+          })}
           {run.map.flatMap((n) =>
             n.next.map((m) => {
               const a = pos(n.id);
@@ -527,12 +551,14 @@ function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) 
             const p = pos(n.id);
             const visited = run.path.includes(n.id);
             const open = can.includes(n.id);
+            const isHere = here?.id === n.id;
+            const far = !visited && !open && n.floor > nextFloor;
             const r = n.type === 'boss' ? 26 : 19;
             const label = `${NODE_NAMES[n.type]}, floor ${n.floor}${visited ? ', visited' : open ? ', open' : ''}`;
             return (
               <g
                 key={n.id}
-                className={`ld-node t-${n.type}${visited ? ' visited' : ''}${open ? ' can' : ''}`}
+                className={`ld-node t-${n.type}${visited ? ' visited' : ''}${open ? ' can' : ''}${isHere ? ' ld-here' : ''}${far ? ' ld-far' : ''}`}
                 transform={`translate(${p.x} ${p.y})`}
                 role={open ? 'button' : 'img'}
                 tabIndex={open ? 0 : undefined}
@@ -546,6 +572,12 @@ function MapView({ run, onEnter }: { run: Run; onEnter: (id: number) => void }) 
                 <g transform={`translate(${-r * 0.55} ${-r * 0.55}) scale(${(r * 1.1) / 24})`}>
                   <path d={iconPath(n.type)} className="ld-glyph" />
                 </g>
+                {isHere && (
+                  <g className="ld-where" aria-hidden="true">
+                    <circle cx={r * 0.72} cy={-r * 0.72} r={12} className="ld-where-bg" />
+                    <image href={beruArt} x={r * 0.72 - 10} y={-r * 0.72 - 10} width={20} height={20} preserveAspectRatio="xMidYMid meet" />
+                  </g>
+                )}
               </g>
             );
           })}
@@ -724,9 +756,20 @@ function Floats({ list, target }: { list: Float[]; target: Fx['target'] }) {
 }
 
 function Bar({ hp, max }: { hp: number; max: number }) {
+  const [lag, setLag] = useState(hp);
+  useEffect(() => {
+    if (hp >= lag) {
+      setLag(hp);
+      return;
+    }
+    const t = setTimeout(() => setLag(hp), 420);
+    return () => clearTimeout(t);
+  }, [hp, lag]);
+  const low = hp / max <= 0.3;
   return (
-    <div className="ld-hp" role="meter" aria-valuenow={hp} aria-valuemin={0} aria-valuemax={max} aria-label="Health">
-      <i style={{ width: `${(100 * hp) / max}%` }} />
+    <div className={`ld-hp${low ? ' low' : ''}`} role="meter" aria-valuenow={hp} aria-valuemin={0} aria-valuemax={max} aria-label="Health">
+      <i className="ld-hp-lag" style={{ width: `${(100 * lag) / max}%` }} />
+      <i className="ld-hp-fill" style={{ width: `${(100 * hp) / max}%` }} />
     </div>
   );
 }
@@ -754,6 +797,9 @@ function BattleView(props: {
   const busy = b.plays === 0;
   const prevHp = useRef({ p: run.hp, e: e.hp });
   const [shake, setShake] = useState<'p' | 'e' | null>(null);
+  const [lunge, setLunge] = useState<'p' | 'e' | null>(null);
+  const [played, setPlayed] = useState<{ card: Card; key: number }[]>([]);
+  const playedKey = useRef(0);
   const wide = useMedia('(min-width: 1000px)');
   const [tab, setTab] = useState<Tab>('score');
   const [sheet, setSheet] = useState(false);
@@ -762,10 +808,19 @@ function BattleView(props: {
     if (!wide) setSheet(true);
   };
   useEffect(() => {
-    if (e.hp < prevHp.current.e) setShake('e');
-    else if (run.hp < prevHp.current.p) setShake('p');
+    let hit: 'p' | 'e' | null = null;
+    if (e.hp < prevHp.current.e) hit = 'e';
+    else if (run.hp < prevHp.current.p) {
+      hit = 'p';
+      setLunge('e');
+    }
     prevHp.current = { p: run.hp, e: e.hp };
-    const t = setTimeout(() => setShake(null), 400);
+    if (!hit) return;
+    setShake(hit);
+    const t = setTimeout(() => {
+      setShake(null);
+      setLunge((w) => (w === 'e' ? null : w));
+    }, 420);
     return () => clearTimeout(t);
   }, [run.hp, e.hp]);
 
@@ -775,11 +830,21 @@ function BattleView(props: {
     else if (sel.length < 5) setSel([...sel, id]);
   };
 
+  const playNow = () => {
+    if (!score || !b.plays || busy) return;
+    const shown = chosen.map((c) => ({ card: c, key: playedKey.current++ }));
+    setPlayed(shown);
+    setLunge('p');
+    window.setTimeout(() => setLunge((w) => (w === 'p' ? null : w)), 420);
+    window.setTimeout(() => setPlayed((list) => list.filter((x) => !shown.includes(x))), 700);
+    onPlay();
+  };
+
   useEffect(() => {
     const onKey = (ev: KeyboardEvent) => {
       const t = ev.target as HTMLElement;
       if (t.closest('input, textarea, select, dialog')) return;
-      if (ev.key === 'Enter' && sel.length && b.plays && !t.closest('button')) onPlay();
+      if (ev.key === 'Enter' && sel.length && b.plays && !t.closest('button')) playNow();
       else if (ev.key.toLowerCase() === 'd' && sel.length && b.discs) onDiscard();
       else if (ev.key.toLowerCase() === 'e' && !busy) onEnd();
     };
@@ -807,7 +872,7 @@ function BattleView(props: {
             <IntentView m={intent} str={e.str} />
           </button>
           </div>
-          <div className={`ld-ent${shake === 'p' ? ' shake' : ''}`}>
+          <div className={`ld-ent ld-player${shake === 'p' ? ' shake' : ''}${lunge === 'p' ? ' ld-lunge' : ''}${b.blk > 0 ? ' has-block' : ''}`}>
             <button type="button" className="ld-ent-btn" onClick={() => openInfo('you')} aria-label="Beru the sun bear: show your effects">
               <span className="ld-sprite">
                 <PlayerSprite />
@@ -845,7 +910,7 @@ function BattleView(props: {
             </button>
             <Floats list={floats} target="player" />
           </div>
-          <div className={`ld-ent${shake === 'e' ? ' shake' : ''}`}>
+          <div className={`ld-ent ld-enemy ld-${def.tier}${shake === 'e' ? ' shake' : ''}${lunge === 'e' ? ' ld-lunge' : ''}${e.blk > 0 ? ' has-block' : ''}`}>
             <button type="button" className="ld-ent-btn" onClick={() => openInfo('enemy')} aria-label={`${def.name}: show its moves and effects`}>
               <span className="ld-sprite">
                 <EnemySprite id={e.id} name={def.name} />
@@ -888,15 +953,17 @@ function BattleView(props: {
           <div className="ld-calc mono">
             <span className="ld-chip">{score?.base ?? 0}</span>×<span className={`ld-chip ld-mult${score && fmtMult(score).length > 3 ? " ld-long" : ""}`}>{score ? fmtMult(score) : 0}</span>
           </div>
-          <span className="ld-total">{score?.total ?? 0}</span>
+          <span className="ld-total" key={score?.total ?? 0}>
+            {score?.total ?? 0}
+          </span>
           <button type="button" className="ld-icon-btn ld-info-btn" onClick={() => openInfo('score')} aria-label="How the score adds up, hands and suits">
             <Icon name="info" size={19} />
           </button>
         </section>
 
         <div className="ld-hand" style={{ ['--n' as string]: Math.max(size, hand.length), ['--half' as string]: Math.ceil(Math.max(size, hand.length) / 2) }}>
-          {hand.map((c) => (
-            <CardView key={c.id} card={c} selected={sel.includes(c.id)} scoring={scoring.has(c.id)} onClick={() => toggle(c.id)} />
+          {hand.map((c, i) => (
+            <CardView key={c.id} card={c} selected={sel.includes(c.id)} scoring={scoring.has(c.id)} index={i} onClick={() => toggle(c.id)} />
           ))}
           {Array.from({ length: empty }, (_, i) =>
             i < dimSlots ? (
@@ -917,7 +984,7 @@ function BattleView(props: {
           <button type="button" className="ld-btn" disabled={busy} onClick={onEnd}>
             End turn<small className="ld-hide-sm">enemy acts</small>
           </button>
-          <button type="button" className="ld-btn ld-pri" disabled={!score || !b.plays} onClick={onPlay}>
+          <button type="button" className="ld-btn ld-pri" disabled={!score || !b.plays} onClick={playNow}>
             Play hand<small>{b.plays} left</small>
           </button>
           <button type="button" className="ld-btn" disabled={!sel.length || !b.discs || busy} onClick={onDiscard}>
@@ -936,6 +1003,15 @@ function BattleView(props: {
             <InfoTabs run={run} score={score} tab={tab} setTab={setTab} />
           </Sheet>
         )
+      )}
+      {played.length > 0 && (
+        <div className="ld-played" style={{ ['--n' as string]: played.length }} aria-hidden="true">
+          {played.map((p, i) => (
+            <span key={p.key} className="ld-ghost" style={{ ['--i' as string]: i, ['--off' as string]: i - (played.length - 1) / 2 }}>
+              <CardView card={p.card} small />
+            </span>
+          ))}
+        </div>
       )}
     </div>
   );
@@ -1000,13 +1076,23 @@ function InfoTabs({ run, score, tab, setTab }: { run: Run; score: Score | null; 
         )}
         {tab === 'enemy' && (
           <>
-            <h4 className="ld-info-title">{def.name}</h4>
+            <div className="ld-info-head">
+              <span className="ld-info-avatar">
+                <EnemySprite id={def.id} name={def.name} />
+              </span>
+              <h4 className="ld-info-title">{def.name}</h4>
+            </div>
             <EnemyInfo run={run} />
           </>
         )}
         {tab === 'you' && (
           <>
-            <h4 className="ld-info-title">Beru</h4>
+            <div className="ld-info-head">
+              <span className="ld-info-avatar">
+                <PlayerSprite />
+              </span>
+              <h4 className="ld-info-title">Beru</h4>
+            </div>
             <PlayerInfo run={run} />
           </>
         )}
@@ -1234,11 +1320,18 @@ function Breakdown({ s }: { s: Score }) {
 
 /* ---------- cards ---------- */
 
-function CardView({ card, selected, scoring, onClick, small, faded }: { card: Card; selected?: boolean; scoring?: boolean; onClick?: () => void; small?: boolean; faded?: boolean }) {
+function CardView({ card, selected, scoring, onClick, small, faded, index }: { card: Card; selected?: boolean; scoring?: boolean; onClick?: () => void; small?: boolean; faded?: boolean; index?: number }) {
   const label = `${card.r} of ${suitName(card.s)}${card.bonus ? `, +${card.bonus}` : ''}${card.mod ? `, ${MODS[card.mod].name}: ${MODS[card.mod].text}` : ''}`;
+  const style = index != null ? ({ ['--i' as string]: index } as CSSProperties) : undefined;
   const inner = (
     <>
-      <span className="ld-cr mono">{card.r}</span>
+      <span className="ld-watermark" aria-hidden="true">
+        <Icon name={card.s} size={64} />
+      </span>
+      <span className="ld-cr mono" aria-hidden="true">
+        {card.r}
+        <Icon name={card.s} size={small ? 8 : 10} />
+      </span>
       {card.mod && <span className={`ld-mod m-${card.mod}`}>{MODS[card.mod].name}</span>}
       <span className="ld-rank">{card.r}</span>
       <Icon name={card.s} size={small ? 20 : 26} />
@@ -1248,11 +1341,11 @@ function CardView({ card, selected, scoring, onClick, small, faded }: { card: Ca
   );
   const cls = `ld-card s-${card.s}${scoring ? ' scoring' : ''}${small ? ' small' : ''}${faded ? ' faded' : ''}${card.mod ? ` has-mod m-${card.mod}` : ''}`;
   return onClick ? (
-    <button type="button" className={cls} aria-pressed={selected} aria-label={label} title={label} onClick={onClick}>
+    <button type="button" className={cls} style={style} aria-pressed={selected} aria-label={label} title={label} onClick={onClick}>
       {inner}
     </button>
   ) : (
-    <div className={cls} title={faded ? `${label} (drawn)` : label} aria-label={faded ? `${label}, drawn` : label} role="img">
+    <div className={cls} style={style} title={faded ? `${label} (drawn)` : label} aria-label={faded ? `${label}, drawn` : label} role="img">
       {inner}
     </div>
   );
