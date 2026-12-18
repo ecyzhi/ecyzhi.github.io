@@ -87,7 +87,7 @@ const canonical = new URL(Astro.url.pathname, site.url).href;
     </main>
     <Footer />
     <script>
-      // If a tool's or game's script fails to load (for example a page left
+      // If a tool's script fails to load (for example a page left
       // over from before a deploy asks for a file the deploy removed), reload
       // once to get the current page instead of leaving its loading message up.
       window.addEventListener('astro:hydration-error', (e) => {
