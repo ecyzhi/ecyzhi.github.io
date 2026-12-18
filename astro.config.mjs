@@ -9,12 +9,6 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'ignore',
   // The tools hub is now the home page; keep old /tools/ links working.
-  // Games moved out: Sunpaw now lives in its own repo at /sunpaw/.
-  redirects: {
-    '/tools': '/#all',
-    '/games': '/sunpaw/',
-    '/games/sunpaw': '/sunpaw/',
-    '/games/lantern-deep': '/sunpaw/',
-  },
+  redirects: { '/tools': '/#all' },
   integrations: [react(), sitemap(), serviceWorker()],
 });
