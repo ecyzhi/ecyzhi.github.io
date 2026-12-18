@@ -64,7 +64,11 @@ self.addEventListener('fetch', (event) => {
         try {
           // 'no-cache' checks with the server every time, for the same reason
           // as above: a stale page would ask for scripts that no longer exist.
-          return keep(cache, key, await fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }));
+          // redirect: 'manual' hands a server redirect (such as GitHub Pages'
+          // /sunpaw -> /sunpaw/ for project sites) back to the browser. Following it
+          // here would answer the navigation with a redirected response, which
+          // the browser rejects, so the page fails to load.
+          return keep(cache, key, await fetch(url.href, { cache: 'no-cache', credentials: 'same-origin', redirect: 'manual' }));
         } catch {
           return (await cache.match(key, { ignoreVary: true })) || (await cache.match('/404.html', { ignoreVary: true })) || Response.error();
         }
