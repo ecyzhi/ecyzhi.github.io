@@ -24,11 +24,14 @@ self.addEventListener('activate', (event) => {
       // Drop anything the old Flutter site left behind, and older versions of
       // this site except the one just before this, which pages that are still
       // open may need for their scripts. It goes at the next update.
+      // Cache storage is shared by the whole origin: leave other caches alone,
+      // such as Sunpaw's ('sunpaw-*', from its own worker at /sunpaw/).
       const keys = await caches.keys();
       const ours = keys.filter((key) => key.startsWith('ecyzhi-') && key !== CACHE);
       // caches.keys() lists caches in the order they were made.
       const keepPrev = ours.length ? ours[ours.length - 1] : null;
-      await Promise.all(keys.filter((key) => key !== CACHE && key !== keepPrev).map((key) => caches.delete(key)));
+      const flutter = keys.filter((key) => key.startsWith('flutter-'));
+      await Promise.all([...ours.filter((key) => key !== keepPrev), ...flutter].map((key) => caches.delete(key)));
       await self.clients.claim();
     })()
   );
