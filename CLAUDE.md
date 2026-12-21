@@ -30,7 +30,7 @@ There is no test suite. `npm run check && npm run build` is what CI runs on pull
 - `src/tools/<slug>/` — each tool's React editor, mounted with `client:only="react"` so no JS loads on non-tool pages. `src/tools/shared/` holds code meant for reuse by later media tools (file drop zone, image loading, PNG export and download).
 - `public/` — copied as is: `CNAME`, favicon and app icons, and `flutter_service_worker.js`.
 - `src/pages/manifest.webmanifest.ts` — the PWA manifest, built from `site.ts` and `tools.ts` (live tools become home-screen shortcuts).
-- `src/pwa/` — the service worker. `sw.js` is a template; `integration.mjs` writes `dist/sw.js` after each build with a precache list of every file in `dist` and a content hash as its version, so the whole site works offline after one visit. It only registers in production builds.
+- `src/pwa/` — the service worker. `sw.js` is a template; `integration.mjs` writes `dist/sw.js` after each build with a precache list of every file in `dist` and a content hash as its version, so the whole site works offline after one visit. It only registers in production builds. Its activate step deletes only its own older caches (`ecyzhi-*`) and the old Flutter ones (`flutter-*`): Sunpaw's worker at `/sunpaw/` keeps its own `sunpaw-*` caches on the same origin.
 
 ## Adding a tool
 
